@@ -268,3 +268,22 @@ def test_complex_phi0_and_B_match_independent_quadrature() -> None:
     # Check small-shift monotonicity (Phi(eps) < Phi(0)) at 15-digit precision for fast CI
     with mp.workdps(15):
         assert phi_at_shift(mp.mpf("0.05")) < phi0_quad
+
+
+def test_supercritical_certificates_and_finite_k_saturation() -> None:
+    """Verify Layer 1 Arb supercritical transition certificates and finite-k saturation at t >= sqrt(k)."""
+    data = json.loads(CERT_PATH.read_text(encoding="utf-8"))
+    st = data["supercritical_transitions"]
+
+    def _mid(s: str) -> mp.mpf:
+        return mp.mpf(s.split()[0].strip("[]"))
+
+    assert _mid(st["t23_R_bracket"][1]) < _mid(st["t2inf_R_bracket"][0])
+    assert _mid(st["t23_C_bracket"][1]) < _mid(st["t2inf_C_bracket"][0])
+    assert _mid(st["dD23_C_bracket_upper"]) < 0
+    assert st["D23_C_pos_boxes"] > 0 and st["D23_C_neg_boxes"] > 0
+    # Adversarial check matching Theorem 4(a)-(b): V_2(d_2, t) = V_3(d_3, t) = 1 for t >= sqrt(3),
+    # whereas V_2(d_2, t) = 1 > V_3(d_3, t) strictly for t in [sqrt(2), sqrt(3)).
+    t_mid = mp.mpf("1.5")
+    assert _v2_real_diag(t_mid) == 1
+    assert 1 - (3 - mp.sqrt(3) * t_mid) ** 3 / 24 < 1

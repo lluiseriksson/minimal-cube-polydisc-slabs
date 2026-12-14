@@ -63,7 +63,7 @@ We resolve AIM Problem~1.48 (posed by V.~Milman, F.~Barthe and A.~Koldobsky, and
   \]
   we have $V_n^{\C}(a, t) := \Prob(|\sum_{i=1}^n a_i Z_i| \le t) \ge t^2 = V_n^{\C}(e_1, t)$, closing the gap $(4/5, \tC]$ with full equality classification and strict supercritical failure for $t > \tC$. We also identify and correct a sign transcription error ($t(t^2-1)$ in place of $t(t^2+1)$) in the AIM Problem~1.48 statement.
 \end{enumerate}
-Finally, we describe the supercritical transition diagram for $t > t_*$, proving exact pairwise diagonal crossings and large-$t$ reversal. All analytic bounds and finite regime certificates are verified by a five-layer reproducible pipeline: an AST-audited zero-float \texttt{python-flint} Arb/Acb certificate suite, a 50-digit \texttt{mpmath} cross-check, a \texttt{pytest} suite with adversarial negative controls, and a pure \texttt{Init}-only Lean~4.36.0 formalization of the exact algebraic core.
+Finally, we establish the supercritical transition diagram for $t > t_*$, proving exact pairwise diagonal crossings and large-$t$ reversal on $[\sqrt{2}, \sqrt{k})$. All non-elementary numerical bounds and finite regime certificates are verified by a four-layer reproducible pipeline: an AST-audited zero-float \texttt{python-flint} Arb/Acb certificate suite, an independent 50-digit \texttt{mpmath} cross-check, a \texttt{pytest} suite with adversarial negative controls, and a pure \texttt{Init}-only Lean~4.36.0 formalization of the exact integer, rational, and $\mathbb{Z}[\sqrt{2}]$ algebraic core.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -78,7 +78,7 @@ where $U_1, \dots, U_n$ are i.i.d.\ uniform random variables on $[-1,1]$. In the
 \]
 where $Z_1, \dots, Z_n$ are i.i.d.\ uniform on the closed unit disc $\D \subset \C$.
 
-In the infinitesimal limit $t \to 0^+$, Vaaler~\cite{Vaaler1979} proved that coordinate hyperplanes $a = \pm e_i$ minimize the $(n-1)$-dimensional central section volume of $Q_n$, while Ball~\cite{Ball1986} proved his celebrated theorem that two-dimensional diagonals $\frac{1}{\sqrt{2}}(\pm e_i \pm e_j)$ maximize it (with the complex polydisc analogues established by Ball~\cite{Ball1989}, Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000}, and K\"onig and Koldobsky~\cite{KonigKoldobsky2011}). For slabs of positive half-width $t > 0$, V.~Milman asked whether coordinate slabs $a = e_1$ remain minimal for all $t$ up to the exact crossing point where $V_2^{\R}((1,1)/\sqrt{2}, t)$ drops below $V_1^{\R}(1, t) = t$.
+In the infinitesimal limit $t \to 0^+$, Vaaler~\cite{Vaaler1979} proved that coordinate hyperplanes $a = \pm e_i$ minimize the $(n-1)$-dimensional central section volume of $Q_n$, while Ball~\cite{Ball1986} proved his celebrated theorem that two-dimensional diagonals $\frac{1}{\sqrt{2}}(\pm e_i \pm e_j)$ maximize it (see also K\"onig and Koldobsky~\cite{KonigKoldobsky2011} for low-dimensional real slabs and sections, and Nayar and Tkocz~\cite{NayarTkocz2022} for a recent survey of extremal sections and projections of $\ell_p$-balls). The complex polydisc section analogues were established by Ball~\cite{Ball1989} and Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000} (see also K\"onig~\cite{Konig2014}). For slabs of positive half-width $t > 0$, V.~Milman asked whether coordinate slabs $a = e_1$ remain minimal for all $t$ up to the exact crossing point where $V_2^{\R}((1,1)/\sqrt{2}, t)$ drops below $V_1^{\R}(1, t) = t$.
 
 A direct calculation for $n = 2$ with $a = \frac{1}{\sqrt{2}}(e_1 + e_2)$ gives
 \[
@@ -88,11 +88,11 @@ which equals $t$ at the unique positive threshold
 \[
   \tR := 2(\sqrt{2} - 1) \approx 0.8284271247461901,
 \]
-and is strictly smaller than $t$ for every $t \in (\tR, 1]$. Barthe and Koldobsky~\cite{BartheKoldobsky2003} proved in 2003 that $V_n^{\R}(a, t) \ge t$ holds in all dimensions $n \ge 1$ for every $0 < t \le 3/4$, by observing that the linear combination $X = \sum_{i=1}^n a_i U_i$ is symmetric log-concave with variance $1/3$ and proving that the uniform distribution on $[-1,1]$ minimizes $\Prob(|X| \le t)$ among all symmetric log-concave laws of variance $1/3$ whenever $t \le 3/4$. They showed that this log-concave reduction breaks down strictly above $t = 3/4$, and conjectured that for the cube itself the sharp threshold is $\tR = 2(\sqrt{2}-1)$.
+and is strictly smaller than $t$ for every $t \in (\tR, 1]$. Barthe and Koldobsky~\cite{BartheKoldobsky2003} proved in 2003 that $V_n^{\R}(a, t) \ge t$ holds in all dimensions $n \ge 1$ for every $0 < t \le 3/4$, by observing that the linear combination $X = \sum_{i=1}^n a_i U_i$ is symmetric log-concave with variance $1/3$ and proving that the uniform distribution on $[-1,1]$ minimizes $\Prob(|X| \le t)$ among all symmetric log-concave laws of variance $1/3$ whenever $t \le 3/4$. They showed that this log-concave reduction breaks down strictly above $t = 3/4$, and explicitly raised the question of whether $\tR = 2(\sqrt{2}-1)$ is the sharp threshold for the cube itself (Remark after Theorem~1 of~\cite{BartheKoldobsky2003}; recorded as Problem~1.48 on the AIM problem list~\cite{AIM148}).
 
-In the complex polydisc $\D^n$, K\"onig (recorded together with the real conjecture as Problem~1.48 of the American Institute of Mathematics workshop problem list~\cite{AIM148}; see also~\cite{Konig2014,Konig2021}) established by the analogous two-dimensional radial log-concave reduction that $V_n^{\C}(a, t) \ge t^2$ holds for all $n \ge 1$ and $0 < t \le 4/5$, and conjectured that the exact threshold for $\D^n$ is the unique root $\tC \in (0,1)$ of $V_2^{\C}((1,1)/\sqrt{2}, t) = t^2$. Both gaps $(3/4, 2(\sqrt{2}-1)]$ and $(4/5, \tC]$ remained open for over two decades.
+In the complex polydisc $\D^n$, K\"onig (also recorded in Problem~1.48 of~\cite{AIM148}; see~\cite{Konig2014,Konig2021}) established by the analogous two-dimensional radial log-concave reduction that $V_n^{\C}(a, t) \ge t^2$ holds for all $n \ge 1$ and $0 < t \le 4/5$, and conjectured that the exact threshold for $\D^n$ is the unique root $\tC \in (0,1)$ of $V_2^{\C}((1,1)/\sqrt{2}, t) = t^2$. Both gaps $(3/4, 2(\sqrt{2}-1)]$ and $(4/5, \tC]$ remained open in arbitrary dimension.
 
-In this paper we completely resolve AIM Problem~1.48 in both the real and complex settings, explain structurally the exact $3/4$ and $4/5$ log-concave barriers in all dimensions $d \ge 1$, and determine the supercritical transition diagram for $t > t_*$.
+In this paper we resolve AIM Problem~1.48 in all dimensions for both the real cube and the complex polydisc, present a unified first-principles proof of the exact $\frac{d+2}{d+3}$ log-concave barrier in every dimension $d \ge 1$, and establish the supercritical transition diagram for $t > t_*$. While the threshold $\frac{d+2}{d+3}$ in Theorem~\ref{thm:barrier} extends the $d=1$ result of~\cite{BartheKoldobsky2003} and the $d=2$ case of K\"onig~\cite{AIM148} and may be known to specialists in radial log-concave optimization, our self-contained $\mathrm{Beta}(d+2,1)$ Jensen proof unifies all $d \ge 1$ directly from first principles.
 
 \begin{theorem}[Universal Log-Concave Barrier in $\R^d$]\label{thm:barrier}
 Let $d \ge 1$ be an integer, and let $\mathcal{L}_d$ denote the class of radially symmetric log-concave random vectors $X$ on $\R^d$ normalized to $\E\|X\|_2^2 = \frac{d}{d+2}$ (matching $X_0 \sim \mathrm{Unif}(B_2^d)$). Then
@@ -150,35 +150,34 @@ The online statement of AIM Problem~1.48~\cite{AIM148} prints the equation for $
 \begin{theorem}[Supercritical Transition Diagram for $t > t_*$]\label{thm:supercritical}
 Let $d_k := \frac{1}{\sqrt{k}}(e_1 + \dots + e_k)$ denote the $k$-diagonal unit vector ($k \ge 1$) and let $V_\infty^{\R}(t) := \operatorname{erf}(t\sqrt{3/2})$ and $V_\infty^{\C}(t) := 1 - e^{-2t^2}$ denote the Gaussian limit slab volumes as $k \to \infty$.
 \begin{enumerate}
-  \item[(a)] In the real cube, $V_2^{\R}(d_2, t) < V_3^{\R}(d_3, t)$ on $(\tR, t_{2,3}^{\R})$ and $V_2^{\R}(d_2, t) < V_\infty^{\R}(t)$ on $(\tR, t_{2,\infty}^{\R})$, with strictly ordered pairwise crossings
+  \item[(a)] In the real cube, there exist unique crossings $t_{2,3}^{\R}, t_{2,\infty}^{\R} \in (\tR, \sqrt{2})$ with
   \[
-    \tR \approx 0.828427 < t_{2,3}^{\R} \approx 1.012920 < t_{2,\infty}^{\R} \approx 1.024070 < \sqrt{2}.
+    \tR \approx 0.828427 < t_{2,3}^{\R} \in (1.01292, 1.01293) < t_{2,\infty}^{\R} \in (1.02407, 1.02408) < \sqrt{2},
   \]
-  For all $t \ge \sqrt{2}$, $V_2^{\R}(d_2, t) = 1 > V_k^{\R}(d_k, t)$ for every $k \ge 3$ and $V_2^{\R}(d_2, t) = 1 > V_\infty^{\R}(t)$.
-  \item[(b)] In the complex polydisc, $V_2^{\C}(d_2, t) < V_3^{\C}(d_3, t)$ on $(\tC, t_{2,3}^{\C})$ and $V_2^{\C}(d_2, t) < V_\infty^{\C}(t)$ on $(\tC, t_{2,\infty}^{\C})$, with strictly ordered pairwise crossings
+  such that $V_2^{\R}(d_2, t) < V_3^{\R}(d_3, t)$ on $[\tR, t_{2,3}^{\R})$ and $V_2^{\R}(d_2, t) > V_3^{\R}(d_3, t)$ on $(t_{2,3}^{\R}, \sqrt{3})$, while $V_2^{\R}(d_2, t) < V_\infty^{\R}(t)$ on $[\tR, t_{2,\infty}^{\R})$ and $V_2^{\R}(d_2, t) > V_\infty^{\R}(t)$ on $(t_{2,\infty}^{\R}, \infty)$. Moreover, for every $k \ge 3$ and every $t \in [\sqrt{2}, \sqrt{k})$, $V_2^{\R}(d_2, t) = 1 > V_k^{\R}(d_k, t)$ (with $V_2^{\R}(d_2, t) = V_k^{\R}(d_k, t) = 1$ for $t \ge \sqrt{k}$), and $V_2^{\R}(d_2, t) = 1 > V_\infty^{\R}(t)$ for all $t \ge \sqrt{2}$.
+  \item[(b)] In the complex polydisc, there exist unique crossings $t_{2,3}^{\C}, t_{2,\infty}^{\C} \in (\tC, \sqrt{2})$ with
   \[
-    \tC \approx 0.867115 < t_{2,3}^{\C} \approx 0.999277 < t_{2,\infty}^{\C} \approx 1.006954 < \sqrt{2}.
+    \tC \approx 0.867115 < t_{2,3}^{\C} \in (0.9992, 0.9994) < t_{2,\infty}^{\C} \in (1.00695, 1.00696) < \sqrt{2},
   \]
-  For all $t \ge \sqrt{2}$, $V_2^{\C}(d_2, t) = 1 > V_k^{\C}(d_k, t)$ for every $k \ge 3$ and $V_2^{\C}(d_2, t) = 1 > V_\infty^{\C}(t)$.
+  such that $V_2^{\C}(d_2, t) < V_3^{\C}(d_3, t)$ on $[\tC, t_{2,3}^{\C})$ and $V_2^{\C}(d_2, t) > V_3^{\C}(d_3, t)$ on $(t_{2,3}^{\C}, \sqrt{3})$, while $V_2^{\C}(d_2, t) < V_\infty^{\C}(t)$ on $[\tC, t_{2,\infty}^{\C})$ and $V_2^{\C}(d_2, t) > V_\infty^{\C}(t)$ on $(t_{2,\infty}^{\C}, \infty)$. Moreover, for every $k \ge 3$ and every $t \in [\sqrt{2}, \sqrt{k})$, $V_2^{\C}(d_2, t) = 1 > V_k^{\C}(d_k, t)$ (with $V_2^{\C}(d_2, t) = V_k^{\C}(d_k, t) = 1$ for $t \ge \sqrt{k}$), and $V_2^{\C}(d_2, t) = 1 > V_\infty^{\C}(t)$ for all $t \ge \sqrt{2}$.
 \end{enumerate}
 \end{theorem}
 
-\subsection*{Proof Strategy and Five-Layer Verification Architecture}
+\subsection*{Proof Strategy and Four-Layer Verification Architecture}
 
 The core obstacle beyond the log-concave barrier ($t > 3/4$ real, $t > 4/5$ complex) is that the worst-case non-coordinate competitors bifurcate into three geometrically distinct regions of the ordered unit sphere $a_1 \ge a_2 \ge \dots \ge a_n \ge 0$:
 \begin{itemize}
   \item \textbf{Spread directions} ($a_1 \le M_0$) and \textbf{one-dominant directions} ($a_1 \in [M_0, a_{\mathrm{cut}}]$, $a_2 \le 9/20$): here the sum is close to Gaussian or a single uniform convolved with a small sub-Gaussian tail. We use exact Fourier (real) and Hankel (complex) inversion, exploiting the log-concavity of $\sinc(\sqrt{u})$ on $[0, \pi^2]$ and $\jinc(\sqrt{u})$ on $[0, j_{1,1}^2]$, together with sharp Ball and H\"older supremum envelopes kept outside the integral and exact midpoint holomorphic quadrature with rigorous Lipschitz error bounds.
-  \item \textbf{Near-coordinate directions} ($a_1 \ge a_{\mathrm{cut}}$): a completely closed-form four-line algebraic argument using the sharp quartic-to-linear identity $27 y^4 - 256\delta^3(y - \delta) = (3y - 4\delta)^2(3y^2 + 8\delta y + 16\delta^2) \ge 0$ and the exact fourth-moment sub-Gaussian bound.
-  \item \textbf{Near-diagonal two-dominant directions} ($a_1 \ge M_0$, $a_2 \ge 9/20$): for the real cube, symmetrization eliminates all $z^4$ error and reduces the entire region to a single strictly concave quadratic form $Q(a_1, a_2)$ on $\R^2$ whose Hessian eigenvalues are $\frac{26}{3} - 8\sqrt{2} < 0$ and $8\sqrt{2} - \frac{34}{3} < 0$, yielding a 100\% closed-form proof! For the complex polydisc, we prove an exact closed-form formula for the two-disc probability $\Phi_0^{\C}(a_1, a_2, t)$ and establish a Poisson-kernel Green and Fubini lower bound $\Phi^{\C}(r) \ge \Phi_0^{\C} - B r^2 - C_4 r^4$ valid globally for all $r \ge 0$, which certifies both the exact local neighborhood of $(1/\sqrt{2}, 1/\sqrt{2})$ (via exact sign-definite derivatives $\partial_{\eta\eta}\Phi_0(0, \eta) > 0$ and $\partial_{s_2}\widetilde{\Psi} > 0$) and the surrounding regime.
+  \item \textbf{Near-coordinate directions} ($a_1 \ge a_{\mathrm{cut}}$): an elementary closed-form argument using the sharp quartic-to-linear identity $27 y^4 - 256\delta^3(y - \delta) = (3y - 4\delta)^2(3y^2 + 8\delta y + 16\delta^2) \ge 0$ and the exact fourth-moment sub-Gaussian bound.
+  \item \textbf{Near-diagonal two-dominant directions} ($a_1 \ge M_0$, $a_2 \ge 9/20$): for the real cube, a pointwise trapezoidal tail bound eliminates all $z^4$ error and reduces the entire region to a single strictly concave quadratic form $Q(a_1, a_2)$ on $\R^2$ whose Hessian eigenvalues are $\frac{26}{3} - 8\sqrt{2} < 0$ and $8\sqrt{2} - \frac{34}{3} < 0$, yielding an elementary closed-form proof. For the complex polydisc, we prove an exact closed-form formula for the two-disc probability $\Phi_0^{\C}(a_1, a_2, t)$ and establish a Poisson-kernel Green and Fubini lower bound $\Phi^{\C}(r) \ge \Phi_0^{\C} - B r^2 - C_4 r^4$ valid globally for all $r \ge 0$, which certifies both the exact local neighborhood of $(1/\sqrt{2}, 1/\sqrt{2})$ (via exact sign-definite derivatives $\partial_{\eta\eta}\Phi_0(0, \eta) > 0$ and $\partial_{s_3}\widetilde{\Psi} > 0$) and the surrounding regime.
 \end{itemize}
 
-Every non-elementary numerical step is independently verified in a five-layer pipeline published in our MIT-licensed companion repository \url{https://github.com/lluiseriksson/minimal-cube-polydisc-slabs} (GitHub Actions CI green):
+All computational certificates and algebraic formalizations are archived under the MIT license at \url{https://github.com/lluiseriksson/minimal-cube-polydisc-slabs} (with continuous integration verified by GitHub Actions):
 \begin{enumerate}
-  \item \textbf{Layer 1 (\texttt{verify/verify\_zero\_float.py})}: AST-audited $(0,0,0)$ zero-float certification using only Python \texttt{int}, \texttt{fractions.Fraction}, and outward-rounded \texttt{python-flint} Arb/Acb ball arithmetic.
-  \item \textbf{Layer 2 (\texttt{verify/hp\_check.py})}: independent 50-digit \texttt{mpmath} cross-check of all thresholds, derivative formulas, AIM typo residual, barrier witnesses, and supercritical crossings.
-  \item \textbf{Layer 3 (\texttt{tests/test\_slabs.py})}: \texttt{pytest -W error} test suite including adversarial negative controls.
-  \item \textbf{Layer 4 (\texttt{lean/MinimalSlabs.lean})}: pure \texttt{Init}-only Lean~4.36.0 formalization with warnings treated as errors (\texttt{-DwarningAsError=true}), zero \texttt{sorry}, \texttt{admit}, or \texttt{native\us decide}, axioms inside $\{\texttt{propext}, \texttt{Quot.sound}\}$, and zero \texttt{Classical.choice}, certifying the exact $\mathbb{Z}[\sqrt{2}]$ threshold arithmetic, quartic-to-linear identity, Regimes R3 and C3 endpoints, Regime R4 diagonalization, Hessian concavity, circle factorization, all-dimension fourth-moment bounds, and Theorem~\ref{thm:barrier} rational algebra.
-  \item \textbf{Layer 5 (This manuscript)}: complete self-contained mathematical exposition with every inequality, envelope, tail bound, and certified margin documented explicitly.
+  \item \textbf{Layer 1 (\texttt{verify/verify\_zero\_float.py})}: AST-audited $(0,0,0)$ zero-float certification using only Python \texttt{int}, \texttt{fractions.Fraction}, and outward-rounded \texttt{python-flint} Arb/Acb ball arithmetic; certifies all finite-box regimes of Theorems~\ref{thm:real} and~\ref{thm:complex}, the barrier witnesses of Theorem~\ref{thm:barrier}, and the supercritical crossings of Theorem~\ref{thm:supercritical} (documented in detail in Appendix~\ref{app:certs}).
+  \item \textbf{Layer 2 (\texttt{verify/hp\_check.py})}: independent 50-digit \texttt{mpmath} cross-check of thresholds, closed-form two-disc probabilities, exact partial derivatives, AIM typo residual, barrier witnesses, and supercritical crossings.
+  \item \textbf{Layer 3 (\texttt{tests/test\_slabs.py})}: \texttt{pytest -W error} test suite including AST zero-float gate, certificate audit, exact extremizers, and adversarial negative controls.
+  \item \textbf{Layer 4 (\texttt{lean/MinimalSlabs.lean})}: pure \texttt{Init}-only Lean~4.36.0 formalization with strict warnings, axioms in $\{\texttt{propext}, \texttt{Quot.sound}\}$, and zero \texttt{Classical.choice}. Because it uses only Lean's \texttt{Init} kernel without real analysis, its scope is strictly algebraic: it checks 35 exact integer, rational, and $\mathbb{Z}[\sqrt{2}]$ identities and cleared-denominator endpoint bounds (Section~\ref{sec:verify}), while all real-analytic arguments are proved in Sections~\ref{sec:barrier} to~\ref{sec:supercritical} and certified in Layer~1.
 \end{enumerate}
 
 \section{Universal Log-Concave Barrier: Proof of Theorem~\ref{thm:barrier}}\label{sec:barrier}
@@ -193,7 +192,7 @@ matching $h_0(r) = \mathbf{1}_{[0,1]}(r)$ for $X_0 \sim \mathrm{Unif}(B_2^d)$, a
 
 \medskip
 \noindent\textbf{Proof of (a): Reduction to truncated radial exponentials.}
-Fix $t \in (0, 1)$ and any $X \in \mathcal{L}_d$ with radial profile $h = e^{-\varphi}$ satisfying~\eqref{eq:radial-norm}. If $h(t) \ge 1$, then monotonicity of $h$ gives $h(r) \ge 1$ for all $r \in [0, t]$, so $d\int_0^t r^{d-1} h(r)\,dr \ge t^d$, with equality iff $h \equiv 1$ on $[0, t]$. Assume therefore that $h(t) < 1$ (which also forces $h$ to be non-constant on $[0, t]$, for if $h \equiv c < 1$ on $[0, t]$ then $h(r) \le c < 1$ on $[0,1]$ and $(r^2 - 1)(h(r) - \mathbf{1}_{[0,1]}(r)) \ge 0$ everywhere with strict positivity on $[0, t]$, contradicting $\int_0^\infty r^{d-1}(r^2 - 1)(h(r) - \mathbf{1}_{[0,1]}(r))\,dr = 0$).
+Fix $t \in (0, 1)$ and any $X \in \mathcal{L}_d$ with radial profile $h = e^{-\varphi}$ satisfying~\eqref{eq:radial-norm}. If $h(t) \ge 1$, then monotonicity of $h$ gives $h(r) \ge 1$ for all $r \in [0, t]$, so $d\int_0^t r^{d-1} h(r)\,dr \ge t^d$. Moreover, equality forces $h \equiv 1$ on $[0, t]$, whence monotonicity gives $h(r) \le 1$ for all $r \ge 0$; thus $(r^2 - 1)(h(r) - \mathbf{1}_{[0,1]}(r)) \ge 0$ everywhere on $[0, \infty)$ while its $r^{d-1}$-integral vanishes by~\eqref{eq:radial-norm}, forcing $h = h_0$ almost everywhere. Assume therefore that $h(t) < 1$ (which also forces $h$ to be non-constant on $[0, t]$ by the same second-moment contradiction).
 
 Consider the family of exponentials $g_\beta(r) := h(t) e^{\beta(t - r)}$ for $\beta \ge 0$. As $\beta$ increases from $0$ to $\infty$, the integral $\int_0^t r^{d-1} g_\beta(r)\,dr$ increases strictly and continuously from $h(t) t^d / d$ to $+\infty$. Since $h$ is nonincreasing and non-constant on $[0, t]$, $\int_0^t r^{d-1} h(r)\,dr > h(t) t^d / d$, so there exists a unique $\beta > 0$ such that $g := g_\beta$ satisfies
 \[
@@ -228,11 +227,11 @@ Hence $\Prob(\|X_u\|_2 \le t_d) = \frac{\gamma_d(u t_d)}{\gamma_d(w)} > t_d^d$ h
   \quad \Longleftrightarrow \quad
   \frac{\gamma_{d+2}(w)}{\gamma_d(w)} > \frac{d}{d+2}\left(\frac{\gamma_d^{-1}\bigl(t_d^d \gamma_d(w)\bigr)}{t_d}\right)^2.
 \end{equation}
-Let $V := \gamma_d(w) > 0$, let $F := \gamma_d^{-1} : [0, \Gamma(d)) \to [0, \infty)$ be the inverse of $\gamma_d$, and change variables $v = V s^d$ ($s \in [0, 1]$, $dv = d V s^{d-1}\,ds$). Because $\gamma_{d+2}(w) = \int_0^w \rho^2 \rho^{d-1} e^{-\rho}\,d\rho = \int_0^V F(v)^2\,dv$, setting $\psi(s) := \frac{F(V s^d)}{s}$ for $s \in (0, 1]$ transforms~\eqref{eq:gamma-ineq} identically into
+Let $V := \gamma_d(w) \in (0, \Gamma(d)]$, let $F := \gamma_d^{-1} : [0, \Gamma(d)) \to [0, \infty)$ be the inverse of $\gamma_d$, and change variables $v = V s^d$ ($s \in [0, 1)$, $dv = d V s^{d-1}\,ds$). Note that when $R = \infty$ (so $w = \infty$ and $V = \Gamma(d)$), $F(V s^d) \to \infty$ as $s \to 1^-$, while $\int_0^1 \psi(s)^2 \cdot (d+2) s^{d+1}\,ds = \frac{d+2}{d}\frac{\Gamma(d+2)}{\Gamma(d)} = (d+1)(d+2) < \infty$, so the integral remains finite and Jensen's inequality applies identically on $(0, 1)$. Because $\gamma_{d+2}(w) = \int_0^w \rho^2 \rho^{d-1} e^{-\rho}\,d\rho = \int_0^V F(v)^2\,dv$, setting $\psi(s) := \frac{F(V s^d)}{s}$ for $s \in (0, 1)$ transforms~\eqref{eq:gamma-ineq} identically into
 \begin{equation}\label{eq:beta-jensen}
   \int_0^1 \psi(s)^2 \cdot (d+2) s^{d+1}\,ds > \psi(t_d)^2.
 \end{equation}
-We claim that $\psi$ is strictly convex on $(0, 1]$ for every $d \ge 1$ and $V > 0$. Indeed, put $x(r) := \bigl(d\gamma_d(r)\bigr)^{1/d}$ so that $F(V s^d) = x^{-1}\bigl((dV)^{1/d} s\bigr)$ and $\psi(s)$ is convex in $s$ if and only if $r(x)/x$ is convex in $x > 0$. Define
+We claim that $\psi$ is strictly convex on $(0, 1)$ for every $d \ge 1$ and $V \in (0, \Gamma(d)]$. Indeed, put $x(r) := \bigl(d\gamma_d(r)\bigr)^{1/d}$ so that $F(V s^d) = x^{-1}\bigl((dV)^{1/d} s\bigr)$ and $\psi(s)$ is convex in $s$ if and only if $r(x)/x$ is convex in $x > 0$. Define
 \[
   A(r) := \frac{r^d e^{-r}}{d\gamma_d(r)} \in (0, 1) \qquad (r > 0).
 \]
@@ -257,7 +256,7 @@ where the strict inequality is Chebyshev's covariance inequality for the strictl
 \[
   r - \bigl(d - 1 + 2A(r)\bigr)\bigl(1 - A(r)\bigr) > r - (d + 1)\cdot\frac{r}{d+1} = 0.
 \]
-Thus $\psi$ is strictly positive and strictly convex on $(0, 1]$, so $\psi^2$ is strictly convex on $(0, 1]$. Applying Jensen's inequality with respect to the $\mathrm{Beta}(d+2, 1)$ probability measure $d\nu(s) = (d+2) s^{d+1}\,ds$ on $[0, 1]$, whose exact expectation is
+Thus $\psi$ is strictly positive and strictly convex on $(0, 1)$, so $\psi^2$ is strictly convex on $(0, 1)$. Applying Jensen's inequality with respect to the $\mathrm{Beta}(d+2, 1)$ probability measure $d\nu(s) = (d+2) s^{d+1}\,ds$ on $(0, 1)$, whose exact expectation is
 \[
   \int_0^1 s \cdot (d+2) s^{d+1}\,ds = \frac{d+2}{d+3} = t_d,
 \]
@@ -312,7 +311,7 @@ For~(a), each $U_i$ is symmetric log-concave on $\R$ and each $Z_i$ is radially 
 \]
 monotonicity of $f_a$ and $g_a$ immediately implies that both ratios are nonincreasing in $t > 0$.
 
-For~(b) and~(c), if $a$ is not a coordinate vector or a $2$-diagonal, then the endpoint assumption gives $V_n^{\R}(a, \tR)/\tR > 1$ (resp.\ $V_n^{\C}(a, \tC)/(\tC)^2 > 1$), so~(a) yields strict inequality for all $t \in (0, t_*]$. If $a = \frac{1}{\sqrt{2}}(e_1 + e_2)$, then $V_2^{\R}(a, t)/t = \sqrt{2} - t/2$ is strictly decreasing on $(0, \sqrt{2})$ and hence strictly exceeds $1$ on $(0, \tR)$; in the complex case, $g_{(1,1)/\sqrt{2}}(r) = \frac{2}{\pi^2}\Area(D(0, 1/\sqrt{2}) \cap D(r, 1/\sqrt{2}))$ is strictly decreasing on $(0, \sqrt{2})$, so $t \mapsto V_2^{\C}(a, t)/t^2$ is strictly decreasing on $(0, \sqrt{2})$ and strictly exceeds $1$ on $(0, \tC)$.
+For~(b) and~(c), if $a$ is not a coordinate vector or a $2$-diagonal, then the endpoint assumption gives $V_n^{\R}(a, \tR)/\tR > 1$ (resp.\ $V_n^{\C}(a, \tC)/(\tC)^2 > 1$), so~(a) yields strict inequality for all $t \in (0, t_*]$. If $a = \frac{1}{\sqrt{2}}(e_1 + e_2)$, then $V_2^{\R}(a, t)/t = \sqrt{2} - t/2$ is strictly decreasing on $(0, \sqrt{2})$ and hence strictly exceeds $1$ on $(0, \tR)$; in the complex case, $g_{(1,1)/\sqrt{2}}(r) = \frac{4}{\pi^2}\Area(D(0, 1/\sqrt{2}) \cap D(r, 1/\sqrt{2}))$ is strictly decreasing on $(0, \sqrt{2})$, so $t \mapsto V_2^{\C}(a, t)/t^2$ is strictly decreasing on $(0, \sqrt{2})$ and strictly exceeds $1$ on $(0, \tC)$.
 \end{proof}
 
 \section{Proof of Theorem~\ref{thm:real}: The Real Cube}\label{sec:real}
@@ -324,7 +323,7 @@ By Lemma~\ref{lem:endpoint}, we fix $t = \tR = 2(\sqrt{2} - 1)$ and $1 \ge a_1 \
 \toprule
 Regime & Parameter Domain & Proof Method \\
 \midrule
-R1 & $a_1 \le 13/20$ & Global Fourier concavity + 30 Arb $s$-boxes + tail \\
+R1 & $a_1 \le 13/20$ & Global Fourier concavity + 30 Arb $\sigma$-boxes + tail \\
 R2 & $a_1 \in [13/20, 97/100]$, $a_2 \le 9/20$ & Partial Fourier midpoint + Lipschitz + tail (136) \\
 R3 & $a_1 \in [97/100, 1)$ & Closed-form quartic-to-linear bound (Lean 4) \\
 R4 & $a_1 \ge 13/20$, $a_2 \ge 9/20$, $a_1^2 + a_2^2 \le 1$ & Closed-form strictly concave quadratic $Q$ (Lean 4) \\
@@ -365,14 +364,14 @@ for all $u \in [0, \pi^2)$. Concavity yields $\frac{\log\sinc(b_j x)}{b_j^2} \ge
 
 For~(b), $|\sinc(u)| \le 1/u$ is immediate from $|\sin u| \le 1$, so $|\sinc(u)| \le 1/u < 11/50$ for all $u \ge 5$; on $[\pi, 5]$, Layer~1 certifies $|\sinc(u)| < 11/50$ via 200 Arb intervals. For $|\sinc'(u)| \le 1/2$: when $u \ge 4$, $|\sinc'(u)| = |(\cos u - \sinc u)/u| \le \frac{1 + 1/u}{u} \le \frac{5}{16} < \frac{1}{2}$; on $[0, 4]$, Layer~1 certifies $|\sinc'(u)| < 1/2$ via 200 Arb intervals (using the alternating Taylor enclosure on $[0, 1/2]$).
 
-For~(c), weighted AM-GM (or Ball's H\"older inequality with exponents $s/b_j^2$ summing to $1$) gives $\prod_{j=1}^m |\sinc(b_j x)| = \prod_{j=1}^m \bigl(|\sinc(b_j x)|^{s/b_j^2}\bigr)^{b_j^2/s} \le \sup_{\sigma \in (0, M]} |\sinc(\sigma x)|^{s/\sigma^2}$. If $\sigma x \le \pi$, then $|\sinc(\sigma x)|^{s/\sigma^2} \le e^{-s x^2/6}$ by~(a). If $\sigma x > \pi$, then $|\sinc(\sigma x)| \le \min(11/50, 1/(\sigma x))$. Since $11/50 < e^{-1}$ and $\sigma \le M$, $(11/50)^{s/\sigma^2} \le (11/50)^{s/M^2}$. Moreover, the map $\sigma \mapsto \sigma^{-2}\log(1/(\sigma x))$ has derivative $\sigma^{-3}(2\log(\sigma x) - 1) > 0$ whenever $\sigma x > \sqrt{e}$, which holds for all $\sigma x > \pi$; hence $(\sigma x)^{-s/\sigma^2} \le (M x)^{-s/M^2}$.
+For~(c), weighted AM-GM (or Ball's H\"older inequality with exponents $s/b_j^2$ summing to $1$) gives $\prod_{j=1}^m |\sinc(b_j x)| = \prod_{j=1}^m \bigl(|\sinc(b_j x)|^{s/b_j^2}\bigr)^{b_j^2/s} \le \sup_{\sigma \in (0, M]} |\sinc(\sigma x)|^{s/\sigma^2}$. If $\sigma x \le \pi$, then $|\sinc(\sigma x)|^{s/\sigma^2} \le e^{-s x^2/6}$ by~(a). If $\sigma x > \pi$, then $|\sinc(\sigma x)| \le \min(11/50, 1/(\sigma x))$. Since $11/50 < 1$ and $\sigma \le M$, $(11/50)^{s/\sigma^2} \le (11/50)^{s/M^2}$. Moreover, the map $\sigma \mapsto \sigma^{-2}\log(1/(\sigma x))$ has derivative $\sigma^{-3}(2\log(\sigma x) - 1) > 0$ whenever $\sigma x > \sqrt{e}$, which holds for all $\sigma x > \pi$; hence $(\sigma x)^{-s/\sigma^2} \le (M x)^{-s/M^2}$.
 \end{proof}
 
 \subsection{Regime R1: \texorpdfstring{$a_1 \le M_0 := 13/20$}{a1 <= 13/20}}
 
 Set $M_0 = 13/20$, $p_0 = 1/M_0^2 = 400/169$, $X_{\mathrm{lobe}} = \pi/\tR$, $X_{\mathrm{zero}} = \pi/M_0$, and $X_{\max} = 22$. Note that $M_0 X_{\mathrm{lobe}} < \pi$. Split~\eqref{eq:real-fourier} at $X_{\mathrm{lobe}}$, $X_{\mathrm{zero}}$, and $X_{\max}$:
 \begin{enumerate}
-  \item On $[0, X_{\mathrm{lobe}}]$, $\sin(\tR x) \ge 0$ and Lemma~\ref{lem:real-env}(a) gives $\prod_{j=1}^n \sinc(a_j x) \ge \sinc(M_0 x)^{p_0}$. Separating $[0, 1/10]$ via $\sinc(u) \ge 1 - u^2/6$ (giving $\int_0^{\varepsilon} \frac{\sin(\tR x)}{x}\sinc(M_0 x)^{p_0}\,dx \ge \tR(\varepsilon - \frac{(\tR)^2 + 1}{18}\varepsilon^3)$ for $\varepsilon = 1/10$) and integrating $[\varepsilon, X_{\mathrm{lobe}}]$ with Acb holomorphic quadrature yields $I_+$.
+  \item On $[0, X_{\mathrm{lobe}}]$, $\sin(\tR x) \ge 0$ and Lemma~\ref{lem:real-env}(a) gives $\prod_{j=1}^n \sinc(a_j x) \ge \sinc(M_0 x)^{p_0}$. Separating $[0, 1/10]$ via $\sinc(u) \ge 1 - u^2/6$ (giving $\frac{2}{\pi}\int_0^{\varepsilon} \frac{\sin(\tR x)}{x}\sinc(M_0 x)^{p_0}\,dx \ge \frac{2}{\pi}\tR(\varepsilon - \frac{(\tR)^2 + 1}{18}\varepsilon^3)$ for $\varepsilon = 1/10$) and integrating $[\varepsilon, X_{\mathrm{lobe}}]$ with Acb holomorphic quadrature (multiplied by $\frac{2}{\pi}$) yields $I_+$.
   \item On $[X_{\mathrm{lobe}}, X_{\mathrm{zero}}]$, because $2\pi/\tR \approx 7.584 > 4.833 \approx X_{\mathrm{zero}}$, we have $\sin(\tR x) \le 0$ throughout $[X_{\mathrm{lobe}}, X_{\mathrm{zero}}]$, while $\prod_{j=1}^n \sinc(a_j x) \in [0, e^{-x^2/6}]$. Thus the contribution is bounded below by $-I_-$, where $I_- = \frac{2}{\pi}\int_{X_{\mathrm{lobe}}}^{X_{\mathrm{zero}}} \frac{-\sin(\tR x)}{x} e^{-x^2/6}\,dx$.
   \item On $[X_{\mathrm{zero}}, \infty)$, by Hölder's inequality with weights $a_j^2$,
   \[
@@ -397,7 +396,7 @@ Here we separate the leading coordinate $a_1$ and apply Lemma~\ref{lem:real-env}
     &\ge \frac{2}{\pi}\int_0^{X_0} K(a_{1,m}; x) P_{\ge 2}(x)\,dx \\
     &\quad - \frac{2}{\pi}\int_0^{X_0} |K(a_1; x) - K(a_{1,m}; x)|\,|P_{\ge 2}(x)|\,dx.
   \end{align*}
-  Because $a_j x \le \pi$ for all $j \ge 2$ on $[0, X_0]$, Lemma~\ref{lem:real-env}(a) holds \emph{exactly} on $[0, X_0]$: $0 \le \sinc(M x)^{p_{\mathrm{hi}}} \le P_{\ge 2}(x) \le e^{-s_{2,\min} x^2/6}$. For the first term, we split $[0, X_0]$ into $[0, \varepsilon]$ ($\varepsilon = 1/10$, lower-bounded analytically by $\tR(\varepsilon - \frac{(\tR)^2 + a_{1,m}^2 + s_{2,\max}}{18}\varepsilon^3)$), smooth sign-definite subintervals between all zeros of $\sin(\tR x)$ and $\sin(a_{1,m} x)$ in $(\varepsilon, X_0 - \varepsilon_{\mathrm{end}})$ ($\varepsilon_{\mathrm{end}} = 1/50$, using $\sinc(M x)^{p_{\mathrm{hi}}}$ when $K(a_{1,m}; x) \ge 0$ and $e^{-s_{2,\min} x^2/6}$ when $K(a_{1,m}; x) \le 0$), and the collar $[X_0 - \varepsilon_{\mathrm{end}}, X_0]$ bounded by $\varepsilon_{\mathrm{end}} \frac{e^{-s_{2,\min}(X_0-\varepsilon_{\mathrm{end}})^2/6}}{a_{1,m}(X_0-\varepsilon_{\mathrm{end}})^2}$. For the Lipschitz perturbation term on $[0, X_0]$, Lemma~\ref{lem:real-env}(b) gives $|\partial_{a_1} K(a_1; x)| = |\sin(\tR x)\sinc'(a_1 x)| \le 1/2$, so
+  Because $a_j x \le \pi$ for all $j \ge 2$ on $[0, X_0]$, Lemma~\ref{lem:real-env}(a) holds \emph{exactly} on $[0, X_0]$: $0 \le \sinc(M x)^{p_{\mathrm{hi}}} \le P_{\ge 2}(x) \le e^{-s_{2,\min} x^2/6}$. For the first term (before applying the outer factor $\frac{2}{\pi}$), we split $[0, X_0]$ into $[0, \varepsilon]$ ($\varepsilon = 1/10$, lower-bounded analytically by $\tR(\varepsilon - \frac{(\tR)^2 + a_{1,m}^2 + s_{2,\max}}{18}\varepsilon^3)$), smooth sign-definite subintervals between all zeros of $\sin(\tR x)$ and $\sin(a_{1,m} x)$ in $(\varepsilon, X_0 - \varepsilon_{\mathrm{end}})$ ($\varepsilon_{\mathrm{end}} = 1/50$, using $\sinc(M x)^{p_{\mathrm{hi}}}$ when $K(a_{1,m}; x) \ge 0$ and $e^{-s_{2,\min} x^2/6}$ when $K(a_{1,m}; x) \le 0$), and the collar $[X_0 - \varepsilon_{\mathrm{end}}, X_0]$ bounded by $\varepsilon_{\mathrm{end}} \frac{e^{-s_{2,\min}(X_0-\varepsilon_{\mathrm{end}})^2/6}}{a_{1,m}(X_0-\varepsilon_{\mathrm{end}})^2}$. Multiplying by $\frac{2}{\pi}$ gives the main lower bound. For the Lipschitz perturbation term on $[0, X_0]$, Lemma~\ref{lem:real-env}(b) gives $|\partial_{a_1} K(a_1; x)| = |\sin(\tR x)\sinc'(a_1 x)| \le 1/2$, so
   \[
     \frac{2}{\pi}\int_0^{X_0} |K(a_1; x) - K(a_{1,m}; x)|\,|P_{\ge 2}(x)|\,dx
     \le \frac{\Delta}{\pi}\int_0^\infty e^{-s_{2,\min} x^2/6}\,dx
@@ -438,30 +437,30 @@ On $[97/100, 1)$, $(a_1 - \tR)^3$ is strictly increasing while $(1 - a_1)(1 + a_
 
 Write $S = a_1 U_1 + a_2 U_2 + Z$, where $Z = \sum_{j=3}^n a_j U_j$ is symmetric and independent of $(U_1, U_2)$ with $\E[Z^2] = \frac{1}{3}(1 - a_1^2 - a_2^2)$. For fixed $z \in \R$, let $\Phi_{a_1, a_2, t}(z) := \Prob(|a_1 U_1 + a_2 U_2 + z| \le t)$.
 
-\begin{lemma}[Global Zero-$C_4$ Symmetrized Lower Bound]\label{lem:real-r4}
-For any $a_1 \ge a_2 > 0$ and $t > 0$ with $a_1 + a_2 > t \ge a_1 - a_2$, and for every $z \in \R$,
+\begin{lemma}[Global Zero-$C_4$ Pointwise Trapezoidal Lower Bound]\label{lem:real-r4}
+For any $a_1 \ge a_2 > 0$, any $t > 0$, and every $z \in \R$,
 \begin{equation}\label{eq:r4-sym}
-  \frac{\Phi_{a_1, a_2, t}(z) + \Phi_{a_1, a_2, t}(-z)}{2}
+  \Phi_{a_1, a_2, t}(z)
   \ge 1 - \frac{(a_1 + a_2 - t)^2 + z^2}{4 a_1 a_2}.
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-The random variable $W = a_1 U_1 + a_2 U_2$ has the symmetric trapezoidal density $f_{a_1, a_2}(w) = \frac{a_1 + a_2 - |w|}{4 a_1 a_2}$ on $[a_1 - a_2, a_1 + a_2]$ (and constant $\frac{1}{2 a_1}$ on $[0, a_1 - a_2]$, zero beyond $a_1 + a_2$). Thus for every $w \ge 0$, $f_{a_1, a_2}(w) \le \frac{(a_1 + a_2 - w)_+}{4 a_1 a_2}$, so the upper tail satisfies
+The random variable $W = a_1 U_1 + a_2 U_2$ has the symmetric trapezoidal density $f_{a_1, a_2}(w) = \frac{a_1 + a_2 - |w|}{4 a_1 a_2}$ on $[a_1 - a_2, a_1 + a_2]$, constant $\frac{1}{2 a_1}$ on $[0, a_1 - a_2]$, and zero beyond $a_1 + a_2$. Notice that for every $w \in \R$ (including $w \le a_1 - a_2$, where $\frac{a_1 + a_2 - w}{4 a_1 a_2} \ge \frac{2 a_2}{4 a_1 a_2} = \frac{1}{2 a_1} \ge f_{a_1, a_2}(w)$), we have $f_{a_1, a_2}(w) \le \frac{(a_1 + a_2 - w)_+}{4 a_1 a_2}$. Hence the upper tail satisfies
 \[
   \Prob(W > u) = \int_u^\infty f_{a_1, a_2}(w)\,dw \le \frac{(a_1 + a_2 - u)_+^2}{8 a_1 a_2} \le \frac{(a_1 + a_2 - u)^2}{8 a_1 a_2}
-  \qquad \forall\, u \in \R,
+  \qquad \forall\, u \in \R.
 \]
-where the second inequality holds trivially even when $u > a_1 + a_2$. Since $W$ is symmetric,
+Since $W$ is symmetric, setting $s := a_1 + a_2 - t$ gives
 \[
   1 - \Phi_{a_1, a_2, t}(z) = \Prob(W > t - z) + \Prob(W > t + z)
   \le \frac{(s + z)^2 + (s - z)^2}{8 a_1 a_2}
   = \frac{s^2 + z^2}{4 a_1 a_2},
 \]
-where $s := a_1 + a_2 - t$, using the exact identity $(s+z)^2 + (s-z)^2 = 2(s^2 + z^2)$ (formalized in \texttt{MinimalSlabs.r4\_symmetrization\_identity}). Averaging over $\pm z$ yields~\eqref{eq:r4-sym} globally for all $z \in \R$ with zero $z^4$ error.
+using the exact identity $(s+z)^2 + (s-z)^2 = 2(s^2 + z^2)$ (Lean theorem \texttt{r4\us symmetrization\us identity}). This establishes~\eqref{eq:r4-sym} pointwise for every $z \in \R$ with zero $z^4$ error.
 \end{proof}
 
-In Regime~R4 we have $a_1 - a_2 \le 1 - 9/20 = 11/20 < \tR < 11/10 = 13/20 + 9/20 \le a_1 + a_2$, so Lemma~\ref{lem:real-r4} applies everywhere in R4. Taking expectations over the symmetric variable $Z$ with $\E[Z^2] = \frac{1}{3}(1 - a_1^2 - a_2^2)$ gives
+Applying Lemma~\ref{lem:real-r4} in Regime~R4 and taking expectations over $Z$ with $\E[Z^2] = \frac{1}{3}(1 - a_1^2 - a_2^2)$ gives
 \[
   V_n^{\R}(a, \tR) - \tR
   \ge (1 - \tR) - \frac{(a_1 + a_2 - \tR)^2 + \frac{1}{3}(1 - a_1^2 - a_2^2)}{4 a_1 a_2}
@@ -475,15 +474,15 @@ Introducing rotated coordinates $u = a_1 + a_2$ and $v = a_1 - a_2$ (so $4 a_1 a
 \[
   6 Q(a_1, a_2) = (13 - 12\sqrt{2})\,u^2 + (12\sqrt{2} - 17)\,v^2 + 12(2\sqrt{2} - 2)\,u + (48\sqrt{2} - 74).
 \]
-Both quadratic coefficients are strictly negative: $13^2 = 169 < 288 = 2 \cdot 12^2$ and $2 \cdot 12^2 = 288 < 289 = 17^2$ (giving Hessian eigenvalues $\lambda_+ = \frac{26}{3} - 8\sqrt{2} < 0$ and $\lambda_- = 8\sqrt{2} - \frac{34}{3} < 0$, formalized in \texttt{r4\_hessian\_eig\_plus\_neg} and \texttt{r4\_hessian\_eig\_minus\_neg}). Hence $Q$ is \emph{strictly concave on all of $\R^2$}!
+Both quadratic coefficients are strictly negative: $13^2 = 169 < 288 = 2 \cdot 12^2$ and $2 \cdot 12^2 = 288 < 289 = 17^2$ (giving Hessian eigenvalues $\lambda_+ = \frac{26}{3} - 8\sqrt{2} < 0$ and $\lambda_- = 8\sqrt{2} - \frac{34}{3} < 0$, formalized in \texttt{r4\_hessian\_eig\_plus\_neg} and \texttt{r4\_hessian\_eig\_minus\_neg}). Hence $Q$ is strictly concave on all of $\R^2$.
 
 The Regime~R4 domain $D_4 = \{(a_1, a_2) : a_1 \ge 13/20,\, a_2 \ge 9/20,\, a_1 \ge a_2,\, a_1^2 + a_2^2 \le 1\}$ is compact and convex, being the convex hull of the three vertices $P_1 = (13/20, 9/20)$, $P_2 = (13/20, 13/20)$, $P_3 = (\sqrt{319}/20, 9/20)$ together with the circular boundary arc $\Gamma := \{(a_1, a_2) : a_1^2 + a_2^2 = 1,\, a_1 \ge a_2 \ge 9/20\}$.
 \begin{itemize}
   \item At the two rational vertices, \texttt{MinimalSlabs.r4\_corner\_P1\_pos} and \texttt{r4\_corner\_P2\_pos} (and Layer~1) certify $Q(P_1) \ge 1.988 \times 10^{-3} > 0$ and $Q(P_2) \ge 1.591 \times 10^{-2} > 0$.
   \item On the entire unit circle $a_1^2 + a_2^2 = 1$ (where $v^2 = 2 - u^2$), substituting $v^2 = 2 - u^2$ yields the exact factorization (formalized in \texttt{MinimalSlabs.r4\_circle\_factorization})
-  \[
+  \begin{equation}\label{eq:r4-circle}
     7 Q\big|_{a_1^2 + a_2^2 = 1}(u) = (4\sqrt{2} - 5)(\sqrt{2} - u)\bigl(7 u - (12 - 3\sqrt{2})\bigr).
-  \]
+  \end{equation}
   Here $4\sqrt{2} - 5 > 0$ ($32 > 25$) and on $\Gamma$ we have $u = a_1 + a_2 \in [\frac{\sqrt{319}+9}{20}, \sqrt{2}]$, with $\frac{\sqrt{319}+9}{20} > \frac{134}{100} > \frac{12 - 3\sqrt{2}}{7} \approx 1.1082$ (formalized in \texttt{r4\_circle\_root\_lt\_arc\_min} and \texttt{r4\_arc\_u\_min\_gt\_134}). Therefore $Q > 0$ strictly everywhere on $\Gamma \setminus \{(1/\sqrt{2}, 1/\sqrt{2})\}$ (including $P_3$, where Layer~1 certifies $Q(P_3) \ge 1.098 \times 10^{-2} > 0$) and $Q(1/\sqrt{2}, 1/\sqrt{2}) = 0$ (\texttt{r4\_diagonal\_exact\_zero}).
 \end{itemize}
 By strict concavity of $Q$ on $\R^2$, $Q(a_1, a_2) > 0$ at every point of $D_4 \setminus \{(1/\sqrt{2}, 1/\sqrt{2})\}$, and equality holds only when $(a_1, a_2) = (1/\sqrt{2}, 1/\sqrt{2})$ (hence $a_3 = \dots = a_n = 0$). Combining Regimes~R1 through~R4 completes the proof of Theorem~\ref{thm:real}. \qed
@@ -608,7 +607,7 @@ Then:
 \end{lemma}
 
 \begin{proof}
-For~(a), applying the divergence theorem twice to $\Phi^{\C}(z) = \int_{|w - z| \le t} g(w)\,dA(w)$ (noting that $g \in C^1(\R^2 \setminus (\partial D(0, a_1 - a_2) \cup \partial D(0, a_1 + a_2)))$ with continuous radial derivative vanishing identically at $|w| = a_1 + a_2$, and $|z + t e^{i\theta}| \ge t - r \ge a_1 - a_2$ for all $r \le \delta$) gives, for $|z| = r \in [0, \delta]$,
+For~(a), because $g'(u) \to 0$ continuously as $u \to (a_1 - a_2)^+$ and as $u \to (a_1 + a_2)^-$, the radial density $g$ is globally $C^1(\R^2)$ (and $C^2$ away from the two circles $|w| = a_1 \pm a_2$). Applying the divergence theorem twice to $\Phi^{\C}(z) = \int_{|w - z| \le t} g(w)\,dA(w)$ gives, for $|z| = r \in [0, \delta]$,
 \[
   \Delta_z \Phi^{\C}(z)
   = \int_0^{2\pi} g'\bigl(|z + t e^{i\theta}|\bigr)\frac{(z + t e^{i\theta}) \cdot e^{i\theta}}{|z + t e^{i\theta}|}\,t\,d\theta.
@@ -664,7 +663,7 @@ We partition the ordered complex unit sphere ($1 > a_1 \ge a_2 \ge \dots \ge a_n
 \toprule
 Regime & Parameter Domain & Proof Method \\
 \midrule
-C1 & $a_1 \le 3/5$ & Global Hankel concavity + 28 Arb $s$-boxes + tail \\
+C1 & $a_1 \le 3/5$ & Global Hankel concavity + 28 Arb $\sigma$-boxes + tail \\
 C2 & $a_1 \in [3/5, 993/1000]$, $a_2 \le 9/20$ & Partial Hankel midpoint + Lipschitz + tail \\
 C3 & $a_1 \in [993/1000, 1)$ & Closed-form quartic-to-linear bound (Lean 4) \\
 C4A & $a_1 \ge 3/5$, $a_2 \ge 9/20$, $a_1^2 + a_2^2 \le 97/100$ & Green and Fubini + Chernoff / partial Hankel \\
@@ -717,7 +716,7 @@ Applying the exact quartic-to-linear inequality~\eqref{eq:quartic-id} ($(|y| - \
 On $[993/1000, 1)$, $(a_1 - \tC)^3$ increases while $1 - a_1^2$ decreases. Evaluating at $a_1 = 993/1000$ (formalized with the conservative bracket $8671/10000 < \tC < 8672/10000$ in Lean theorem \texttt{c3\_endpoint\_strict} and certified in Layer~1) gives $256\tC(a_1 - \tC)^3 - 27(1 - a_1^2) \ge 0.06615 > 0$.
 
 \subsubsection*{Regime C4A: $a_1 \ge 3/5$, $a_2 \ge 9/20$, $a_1 \ge a_2$, $a_1^2 + a_2^2 \le 97/100$}
-We cover this compact two-dimensional domain by adaptive branch-and-bound starting from a $1/25 \times 1/25$ grid on $[3/5, 88/100] \times [9/20, 7/10]$ (pruning boxes with $v_1 < u_2$ or $u_1^2 + u_2^2 > 97/100$). On each box $[u_1, v_1] \times [u_2, v_2]$, we set $s_{3,\min} = \max(3/100, 1 - v_1^2 - v_2^2)$ and $s_{3,\max} = 1 - u_1^2 - u_2^2$, and test two rigorous lower bounds:
+We cover this compact two-dimensional domain by adaptive branch-and-bound starting from a $1/25 \times 1/25$ grid on $[3/5, 88/100] \times [9/20, 7/10]$ (with the final row in $a_2$ clipped to $v_2 = \min(u_2 + 1/25, 7/10)$, giving a top row of width $1/100$ covering $[69/100, 7/10]$ with zero gap, and pruning boxes with $v_1 < u_2$ or $u_1^2 + u_2^2 > 97/100$). On each box $[u_1, v_1] \times [u_2, v_2]$, we set $s_{3,\min} = \max(3/100, 1 - v_1^2 - v_2^2)$ and $s_{3,\max} = 1 - u_1^2 - u_2^2$, and test two rigorous lower bounds:
 \begin{enumerate}
   \item \textbf{Spatial Green and Fubini plus Chernoff fast-path}: Whenever $u_1^2 + u_2^2 > (\tC)^2 + 1/50$ and $\tC - (v_1 - u_2) > 1/10$, we pass to $(s_3, \eta)$ coordinates where $s_3 = 1 - (a_1^2 + a_2^2)$ and $\eta = \frac{a_1^2 - a_2^2}{a_1^2 + a_2^2}$ (monotone increasing in $a_1$ and decreasing in $a_2$), enclose $\Phi_0^{\C}$ via the first-order centered Mean Value Theorem form $\Phi_0^{\C}(s_3, \eta) \in \Phi_0^{\C}(s_{3,m}, \eta_m) + \partial_{s_3}\Phi_0(s_3, \eta)(s_3 - s_{3,m}) + \partial_\eta \Phi_0(s_3, \eta)(\eta - \eta_m)$ using the exact partial derivatives~\eqref{eq:dphi-exact} below (eliminating interval dependency), and evaluate~\eqref{eq:gf-expect}.
   \item \textbf{Two-coordinate partial Hankel lower bound}: Otherwise, we decompose~\eqref{eq:complex-hankel} with kernel $K_2(a_1, a_2; r) = \tC J_1(\tC r)\jinc(a_1 r)\jinc(a_2 r)$ and remainder $P_{\ge 3}(r) = \prod_{j=3}^n \jinc(a_j r)$ at $R_0 = j_{1,1}/M_3$ ($M_3 = \min(v_2, \sqrt{s_{3,\max}})$), exactly as in Regime~C2: midpoint Acb quadrature on $[1/10, R_0 - 1/50]$ delimited by all zeros of $J_1(\tC r), J_1(a_{1,m} r), J_1(a_{2,m} r)$, analytic small-$r$ bound on $[0, 1/10]$, exact interval collar on $[R_0 - 1/50, R_0]$, zero-bracket error, uniform interval tail on $[R_0, R_*]$ ($R_* = \max(R_0, 18)$) plus analytic far tail
@@ -730,16 +729,16 @@ We cover this compact two-dimensional domain by adaptive branch-and-bound starti
 Layer~1 certifies all $2471$ adaptive boxes in Regime~C4A with minimum margin $\ge 1.421 \times 10^{-6} > 0$.
 
 \subsubsection*{Regime C4B: $a_1 \ge a_2 \ge 9/20$ and $a_1^2 + a_2^2 \in [97/100, 1]$}
-This regime contains the non-coordinate equality point $(1/\sqrt{2}, 1/\sqrt{2})$. Parameterize $(a_1, a_2)$ by $s_3 := 1 - (a_1^2 + a_2^2) \in [0, 3/100]$ and $\eta := \frac{a_1^2 - a_2^2}{a_1^2 + a_2^2} \in [0, 3/5]$, setting $r^2 := 1 - s_3 \in [97/100, 1]$ and $u := 1 - \eta^2$ so that $a_1^2 = \frac{r^2(1+\eta)}{2}$, $a_2^2 = \frac{r^2(1-\eta)}{2}$, $c = r^2\sqrt{u}$, $w = t^2 - r^2 < 0$, and $P := c^2 - w^2 = 2 t^2 r^2 - t^4 - r^4 \eta^2 > 0$. By Lemma~\ref{lem:green-fubini}(c), $V_n^{\C}(a, \tC) \ge \Psi(s_3, \eta) := \Phi_0^{\C}(s_3, \eta) - \frac{1}{2} B(s_3, \eta) s_3 - \frac{1}{2} C_4(s_3, \eta) s_3^2$. Differentiating~\eqref{eq:phi0-exact} and $B = \frac{2\sqrt{P}}{\pi r^4 u}$ explicitly gives:
+This regime contains the non-coordinate equality point $(1/\sqrt{2}, 1/\sqrt{2})$. Parameterize $(a_1, a_2)$ by $s_3 := 1 - (a_1^2 + a_2^2) \in [0, 3/100]$ and $\eta := \frac{a_1^2 - a_2^2}{a_1^2 + a_2^2} \in [0, 3/5]$, setting $\rho^2 := 1 - s_3 \in [97/100, 1]$ and $\tau := 1 - \eta^2$ so that $a_1^2 = \frac{\rho^2(1+\eta)}{2}$, $a_2^2 = \frac{\rho^2(1-\eta)}{2}$, $c = \rho^2\sqrt{\tau}$, $w = t^2 - \rho^2 < 0$, and $P := c^2 - w^2 = 2 t^2 \rho^2 - t^4 - \rho^4 \eta^2 > 0$. By Lemma~\ref{lem:green-fubini}(c), $V_n^{\C}(a, \tC) \ge \Psi(s_3, \eta) := \Phi_0^{\C}(s_3, \eta) - \frac{1}{2} B(s_3, \eta) s_3 - \frac{1}{2} C_4(s_3, \eta) s_3^2$. Differentiating~\eqref{eq:phi0-exact} and $B = \frac{2\sqrt{P}}{\pi \rho^4 \tau}$ explicitly gives:
 \begin{equation}\label{eq:dphi-exact}
 \begin{aligned}
-  \partial_{s_3}\Phi_0^{\C} &= \frac{4 t^2 A}{\pi r^6 u}, \qquad
-  \partial_{\eta}\Phi_0^{\C} = \frac{4 t^2(A_\eta u + 2\eta A) + 2\eta w\sqrt{P}}{\pi r^4 u^2}, \quad A_\eta = \frac{r^2}{2}(\arccos c_1 - \arccos c_2), \\
-  \partial_{s_3} B &= \frac{2\bigl(3 t^2 r^2 - 2 t^4 - r^4\eta^2\bigr)}{\pi u \sqrt{P}\, r^6}, \qquad
-  \partial_{\eta\eta}\Phi_0^{\C}(0, \eta) = \frac{N'(\eta) u + 4\eta N(\eta)}{\pi u^3},
+  \partial_{s_3}\Phi_0^{\C} &= \frac{4 t^2 A}{\pi \rho^6 \tau}, \qquad
+  \partial_{\eta}\Phi_0^{\C} = \frac{4 t^2(A_\eta \tau + 2\eta A) + 2\eta w\sqrt{P}}{\pi \rho^4 \tau^2}, \quad A_\eta = \frac{\rho^2}{2}(\arccos c_1 - \arccos c_2), \\
+  \partial_{s_3} B &= \frac{2\bigl(3 t^2 \rho^2 - 2 t^4 - \rho^4\eta^2\bigr)}{\pi \tau \sqrt{P}\, \rho^6}, \qquad
+  \partial_{\eta\eta}\Phi_0^{\C}(0, \eta) = \frac{N'(\eta) \tau + 4\eta N(\eta)}{\pi \tau^3},
 \end{aligned}
 \end{equation}
-where on the unit circle $r^2 = 1$ ($s_3 = 0$), $N(\eta) := 4 t^2(A_\eta u + 2\eta A) + 2\eta(t^2 - 1)\sqrt{P}$ and $N'(\eta) = 4 t^2(A_{\eta\eta} u + 2 A) + 2(t^2 - 1)(P - \eta^2)/\sqrt{P}$ with $A_{\eta\eta} = -\frac{2 - t^2 - \eta^2}{2 u \sqrt{P}}$ (all four exact formulas are independently cross-checked against 50-digit finite differences to $< 10^{-20}$ in Layer~2).
+where on the unit circle $\rho^2 = 1$ ($s_3 = 0$), $N(\eta) := 4 t^2(A_\eta \tau + 2\eta A) + 2\eta(t^2 - 1)\sqrt{P}$ and $N'(\eta) = 4 t^2(A_{\eta\eta} \tau + 2 A) + 2(t^2 - 1)(P - \eta^2)/\sqrt{P}$ with $A_{\eta\eta} = -\frac{2 - t^2 - \eta^2}{2 \tau \sqrt{P}}$ (all four exact formulas are independently cross-checked against 50-digit finite differences to $< 10^{-20}$ in Layer~2).
 
 We split Regime~C4B into two parts:
 \begin{itemize}
@@ -747,7 +746,7 @@ We split Regime~C4B into two parts:
   \[
     \partial_{s_3}\widetilde{\Psi}(s_3, \eta) = \partial_{s_3}\Phi_0^{\C}(s_3, \eta) - \frac{1}{2} B(s_3, \eta) - \frac{1}{2} s_3 \partial_{s_3} B(s_3, \eta) - s_3 \ge 0.06816 > 0.
   \]
-  Therefore $\Psi(s_3, \eta) \ge \widetilde{\Psi}(s_3, \eta) \ge \widetilde{\Psi}(0, \eta) = \Phi_0^{\C}(0, \eta) \ge (\tC)^2$ on the entire local box, with strict inequality unless $s_3 = 0$ and $\eta = 0$, i.e., $a_1 = a_2 = 1/\sqrt{2}$ and $a_3 = \dots = a_n = 0$!
+  Therefore $\Psi(s_3, \eta) \ge \widetilde{\Psi}(s_3, \eta) \ge \widetilde{\Psi}(0, \eta) = \Phi_0^{\C}(0, \eta) \ge (\tC)^2$ on the entire local box, with strict inequality unless $s_3 = 0$ and $\eta = 0$, i.e., $a_1 = a_2 = 1/\sqrt{2}$ and $a_3 = \dots = a_n = 0$.
   \item \textbf{Outer C4B region} $\bigl([0, 3/100] \times [0, 3/5]\bigr) \setminus \bigl([0, 1/100] \times [0, 2/25]\bigr)$ (subject to $(1 - s_3)(1 - \eta) \ge 81/200$, i.e., $a_2 \ge 9/20$): Using centered MVT enclosures for $\Phi_0^{\C}$, Layer~1 certifies $\Psi(s_3, \eta) - (\tC)^2 \ge 1.549 \times 10^{-5} > 0$ over all $502$ adaptive boxes.
 \end{itemize}
 Combining Regimes~C1 through~C4B completes the proof of Theorem~\ref{thm:complex}. \qed
@@ -755,56 +754,141 @@ Combining Regimes~C1 through~C4B completes the proof of Theorem~\ref{thm:complex
 \section{Supercritical Transition Diagram: Proof of Theorem~\ref{thm:supercritical}}\label{sec:supercritical}
 
 \begin{proof}[Proof of Theorem~\ref{thm:supercritical}]
-For any $k \ge 2$, the random sum $S_k^{\R} = \frac{1}{\sqrt{k}}\sum_{j=1}^k U_j$ is supported on $[-\sqrt{k}, \sqrt{k}]$ with strictly positive density on $(-\sqrt{k}, \sqrt{k})$, and $S_k^{\C} = \frac{1}{\sqrt{k}}\sum_{j=1}^k Z_j$ is supported on $D(0, \sqrt{k})$ with strictly positive radial density on $[0, \sqrt{k})$. Hence at $t = \sqrt{2}$, $V_2^{\R}(d_2, t) = 1$ and $V_2^{\C}(d_2, t) = 1$ for all $t \ge \sqrt{2}$, whereas $V_k^{\R}(d_k, \sqrt{2}) < 1$, $V_k^{\C}(d_k, \sqrt{2}) < 1$ for every $k \ge 3$, and $V_\infty^{\R}(\sqrt{2}) = \operatorname{erf}(\sqrt{3}) < 1$, $V_\infty^{\C}(\sqrt{2}) = 1 - e^{-4} < 1$. This establishes the large-$t$ reversal for all $t \ge \sqrt{2}$.
+We first establish the large-$t$ reversal. For any $k \ge 2$, the random sum $S_k^{\R} = \frac{1}{\sqrt{k}}\sum_{j=1}^k U_j$ is supported on $[-\sqrt{k}, \sqrt{k}]$ with strictly positive density on $(-\sqrt{k}, \sqrt{k})$, and $S_k^{\C} = \frac{1}{\sqrt{k}}\sum_{j=1}^k Z_j$ is supported on $D(0, \sqrt{k})$ with strictly positive radial density on $[0, \sqrt{k})$. Hence for every $t \ge \sqrt{2}$, $V_2^{\R}(d_2, t) = V_2^{\C}(d_2, t) = 1$, whereas for every $k \ge 3$ and $t \in [\sqrt{2}, \sqrt{k})$, both $V_k^{\R}(d_k, t) < 1$ and $V_k^{\C}(d_k, t) < 1$ strictly (and equal $1$ for all $t \ge \sqrt{k}$). Likewise, $V_\infty^{\R}(t) = \operatorname{erf}(t\sqrt{3/2}) < 1$ and $V_\infty^{\C}(t) = 1 - e^{-2t^2} < 1$ for all $t \ge \sqrt{2}$.
 
-By Theorem~\ref{thm:real} and Theorem~\ref{thm:complex}, at $t = t_*$ we have $V_2(d_2, t_*) < V_3(d_3, t_*)$ and $V_2(d_2, t_*) < V_\infty(t_*)$ strictly in both real and complex settings, whereas at $t = \sqrt{2}$ both inequalities reverse strictly. By continuity, crossings $t_{2,3}, t_{2,\infty} \in (t_*, \sqrt{2})$ exist. In the real setting, $V_3^{\R}(d_3, t)$ has the exact piecewise cubic Irwin and Hall expression
+\medskip
+\noindent\textbf{Part (a): Real crossings $t_{2,3}^{\R}$ and $t_{2,\infty}^{\R}$.}
+We use the following elementary uniqueness criterion: if $f \in C^2([a, b])$ has $f''$ strictly increasing on $[a, b]$, $f'(a) < 0 < f'(b)$, and $f(a) > 0 > f(b)$, then $f$ has a unique zero $t_0 \in (a, b)$, with $f > 0$ on $[a, t_0)$ and $f < 0$ on $(t_0, b]$. Indeed, since $f''$ changes sign at most once from negative to positive, $f'$ is either strictly increasing on $[a, b]$ or strictly decreasing on $[a, c_2]$ (staying below $f'(a) < 0$) and strictly increasing on $[c_2, b]$; in either case $f'$ has a unique root $c \in (a, b)$, with $f' < 0$ on $[a, c)$ and $f' > 0$ on $(c, b]$. Thus $f$ is strictly increasing on $[c, b]$ up to $f(b) < 0$, so $f < 0$ throughout $[c, b]$, while on $[a, c]$, $f$ decreases strictly from $f(a) > 0$ to $f(c) < 0$, yielding the unique root $t_0 \in (a, c)$ and the claimed signs.
+
+For $t \in [1/\sqrt{3}, \sqrt{2}]$, the exact Irwin and Hall density of $S_3^{\R}$ gives $V_3^{\R}(d_3, t) = 1 - \frac{(3 - \sqrt{3}t)^3}{24}$, while $V_2^{\R}(d_2, t) = 1 - \frac{(\sqrt{2} - t)^2}{2}$. Define on $[\tR, \sqrt{2}]$ the two difference functions
 \[
-  V_3^{\R}(d_3, t) =
-  \begin{cases}
-    \frac{3\sqrt{3}}{4} t - \frac{\sqrt{3}}{4} t^3, & 0 \le t \le \frac{1}{\sqrt{3}}, \\[4pt]
-    1 - \frac{(3 - \sqrt{3} t)^3}{24}, & \frac{1}{\sqrt{3}} \le t \le \sqrt{3},
-  \end{cases}
+  D_{2,3}^{\R}(t) := \frac{(\sqrt{2} - t)^2}{2} - \frac{(3 - \sqrt{3}t)^3}{24}, \qquad
+  D_{2,\infty}^{\R}(t) := \operatorname{erf}\!\left(\sqrt{\frac{3}{2}}\,t\right) - 1 + \frac{(\sqrt{2} - t)^2}{2}.
 \]
-so on $[1/\sqrt{3}, \sqrt{2}]$, $V_3^{\R}(d_3, t) - V_2^{\R}(d_2, t) = \frac{(\sqrt{2}-t)^2}{2} - \frac{(3-\sqrt{3}t)^3}{24}$ has unique root $t_{2,3}^{\R} \approx 1.0129201885$ in $(\tR, \sqrt{2})$, and $V_\infty^{\R}(t) - V_2^{\R}(d_2, t)$ has unique root $t_{2,\infty}^{\R} \approx 1.0240704164 > t_{2,3}^{\R}$. In the complex setting, 50-digit Hankel quadrature (Layer~2) verifies $t_{2,3}^{\C} \approx 0.9992770982 < t_{2,\infty}^{\C} \approx 1.0069544282 < \sqrt{2}$, with $V_2^{\C}(d_2, t) < V_3^{\C}(d_3, t)$ on $(\tC, t_{2,3}^{\C})$ and $V_2^{\C}(d_2, t) < V_\infty^{\C}(t)$ on $(\tC, t_{2,\infty}^{\C})$.
+Their second derivatives are
+\[
+  (D_{2,3}^{\R})''(t) = 1 - \frac{3}{4}(3 - \sqrt{3}t), \qquad
+  (D_{2,\infty}^{\R})''(t) = 1 - 3\sqrt{\frac{6}{\pi}}\,t e^{-3t^2/2}.
+\]
+Both second derivatives are strictly increasing on $[\tR, \sqrt{2}]$ (for the second, $\frac{d}{dt}(t e^{-3t^2/2}) = (1 - 3t^2)e^{-3t^2/2} < 0$ for all $t > 1/\sqrt{3}$, and $\tR > 1/\sqrt{3}$). Layer~1 (\texttt{certify\us supercritical\us transitions}) certifies via outward-rounded Arb evaluations that
+\begin{align*}
+  D_{2,3}^{\R}(\tR) &> 0 > D_{2,3}^{\R}(\sqrt{2}), &
+  (D_{2,3}^{\R})'(\tR) &< 0 < (D_{2,3}^{\R})'(\sqrt{2}), \\
+  D_{2,\infty}^{\R}(\tR) &> 0 > D_{2,\infty}^{\R}(\sqrt{2}), &
+  (D_{2,\infty}^{\R})'(\tR) &< 0 < (D_{2,\infty}^{\R})'(\sqrt{2}),
+\end{align*}
+together with the sign-change brackets $D_{2,3}^{\R}(1.01292) > 0 > D_{2,3}^{\R}(1.01293)$ and $D_{2,\infty}^{\R}(1.02407) > 0 > D_{2,\infty}^{\R}(1.02408)$.
+Applying the uniqueness criterion to $D_{2,3}^{\R}$ and $D_{2,\infty}^{\R}$ on $[\tR, \sqrt{2}]$, and combining with the large-$t$ reversal on $[\sqrt{2}, \sqrt{3})$ and $[\sqrt{2}, \infty)$, proves all assertions of~(a), including $t_{2,3}^{\R} < 1.01293 < 1.02407 < t_{2,\infty}^{\R}$.
+
+\medskip
+\noindent\textbf{Part (b): Complex crossings $t_{2,3}^{\C}$ and $t_{2,\infty}^{\C}$.}
+Differentiating Lemma~\ref{lem:complex-diag} gives $(V_2^{\C})'(d_2, t) = \frac{4t}{\pi}\bigl(2\arccos(t/\sqrt{2}) - t\sqrt{2 - t^2}\bigr)$ for $t \in (0, \sqrt{2})$. Define $D_{2,\infty}^{\C}(t) := 1 - e^{-2t^2} - V_2^{\C}(d_2, t)$, with derivative $(D_{2,\infty}^{\C})'(t) = 4t e^{-2t^2} - (V_2^{\C})'(d_2, t)$. Using centered Mean Value Theorem Arb enclosures ($D_{2,\infty}^{\C}(t_m) + (D_{2,\infty}^{\C})'([a,b])([a,b] - t_m)$) with adaptive bisection, Layer~1 certifies:
+\begin{enumerate}
+  \item $D_{2,\infty}^{\C}(t) > 0$ on $[0.867114, 1.00695]$ (which contains $[\tC, 1.00695]$ since $\tC > 0.867114$);
+  \item $D_{2,\infty}^{\C}(1.00695) > 0 > D_{2,\infty}^{\C}(1.00696)$ and $(D_{2,\infty}^{\C})'(t) < 0$ throughout $[1.00695, 1.00696]$;
+  \item $D_{2,\infty}^{\C}(t) < 0$ on $[1.00696, 1.414]$, while on $[1.414, \sqrt{2}]$ monotonicity of both CDFs plus the certified check $V_2^{\C}(d_2, 1.414) > 1 - e^{-4} = V_\infty^{\C}(\sqrt{2})$ implies $D_{2,\infty}^{\C}(t) < 0$.
+\end{enumerate}
+Hence $D_{2,\infty}^{\C}$ has a unique root $t_{2,\infty}^{\C} \in (1.00695, 1.00696)$ on $[\tC, \sqrt{2}]$, with the claimed strict signs on $[\tC, t_{2,\infty}^{\C})$ and $(t_{2,\infty}^{\C}, \infty)$.
+
+Finally, set $D_{2,3}^{\C}(t) := V_3^{\C}(d_3, t) - V_2^{\C}(d_2, t)$. By~\eqref{eq:complex-hankel} and $\frac{d}{dt}[t J_1(t r)] = t r J_0(t r)$,
+\[
+  V_3^{\C}(d_3, t) = \int_0^\infty t J_1(t r)\jinc\!\left(\frac{r}{\sqrt{3}}\right)^3 dr, \qquad
+  (V_3^{\C})'(t) = \int_0^\infty t r J_0(t r)\jinc\!\left(\frac{r}{\sqrt{3}}\right)^3 dr,
+\]
+where differentiation under the integral sign is justified by the Nicholson decay $|\jinc(r/\sqrt{3})|^3 \le c_{j,3} r^{-9/2}$ for $r \ge r_0 := j_{1,1}\sqrt{3}$, with $c_{j,3} := (81\cdot 3^{3/4}/50)^3$. Both integrands are entire in $r$; Layer~1 encloses $V_3^{\C}(d_3, t)$ and $(V_3^{\C})'(t)$ at any point $t \in [\tC, \sqrt{2}]$ by splitting $[0, \infty)$ into $[0, 1/10]$ (elementary power-series enclosure), $[1/10, 40]$ (Acb holomorphic quadrature), and $[40, \infty)$ (Nicholson tail bounds $\frac{81\sqrt{t}}{100}\frac{c_{j,3}}{4\cdot 40^4}$ for $V_3^{\C}$ and $\frac{2 t}{5}\frac{c_{j,3}}{40^{5/2}}$ for $(V_3^{\C})'$, valid since $40/\sqrt{3} > j_{1,1}$ and $40\tC > j_{1,1}$).
+
+Since $V_2^{\C}$ and $V_3^{\C}$ are CDFs, both derivatives are nonnegative, with $(V_2^{\C})'(t) \le 4t$ and
+\begin{align*}
+  0 \le (V_3^{\C})'(t) &\le t\int_0^\infty r\Bigl|\jinc\!\left(\frac{r}{\sqrt{3}}\right)\Bigr|^3 dr \\
+  &\le t\left(\int_0^\infty r e^{-r^2/8}\,dr + \int_{r_0}^\infty c_{j,3} r^{-7/2}\,dr\right)
+  = t\left(4 + \frac{2 c_{j,3}}{5 r_0^{5/2}}\right) < 5t,
+\end{align*}
+where the final strict inequality is Arb-certified in Layer~1. Consequently $|(D_{2,3}^{\C})'(t)| \le \max\bigl((V_2^{\C})'(t), (V_3^{\C})'(t)\bigr) \le 5t < 6t$ on $[\tC, \sqrt{2}]$. Similarly, since $\frac{d}{dt}[t r J_0(t r)] = r J_0(t r) - t r^2 J_1(t r)$ and $|J_0|, |J_1| \le 1$, for all $t \le 101/100$ we have
+\begin{align*}
+  \bigl|(V_3^{\C})''(t)\bigr| &\le \int_0^\infty (r + t r^2)\Bigl|\jinc\!\left(\frac{r}{\sqrt{3}}\right)\Bigr|^3 dr \\
+  &\le 4 + \frac{101}{100}\cdot 4\sqrt{2\pi} + c_{j,3}\left(\frac{2}{5 r_0^{5/2}} + \frac{101}{100}\cdot\frac{2}{3 r_0^{3/2}}\right) =: L_{2,3}.
+\end{align*}
+Using these exact bounds, Layer~1 certifies:
+\begin{enumerate}
+  \item $D_{2,3}^{\C}(0.9992) > 0 > D_{2,3}^{\C}(0.9994)$;
+  \item $(D_{2,3}^{\C})'(t) \le -0.09085 < 0$ throughout the collar $[0.995, 1.005]$ (10 subintervals of width $10^{-3}$, combining midpoint $(V_3^{\C})'$ with the $L_{2,3}$ radius and interval $(V_2^{\C})'$), proving $D_{2,3}^{\C}$ has a unique root $t_{2,3}^{\C} \in (0.9992, 0.9994)$ inside $[0.995, 1.005]$;
+  \item $D_{2,3}^{\C}(t) > 0$ on $[0.867114, 0.995]$ (136 adaptive Lipschitz boxes) and $D_{2,3}^{\C}(t) < 0$ on $[1.005, 1.41]$ (251 adaptive Lipschitz boxes), while on $[1.41, \sqrt{2}]$ monotonicity plus the certified inequality $V_2^{\C}(d_2, 1.41) > V_3^{\C}(d_3, \sqrt{2})$ implies $D_{2,3}^{\C}(t) < 0$.
+\end{enumerate}
+Combining with the large-$t$ reversal on $[\sqrt{2}, \sqrt{3})$ and noting $0.9994 < 1.00695$ completes the proof of~(b).
 \end{proof}
 
-\section{Five-Layer Verification Summary and Reproducibility}\label{sec:verify}
+\section{Four-Layer Verification Summary and Reproducibility}\label{sec:verify}
 
-All scripts, Lean~4 proofs, tests, and GitHub Actions workflows are publicly archived under the MIT license at \url{https://github.com/lluiseriksson/minimal-cube-polydisc-slabs}. Table~\ref{tab:certs} summarizes the exact outward-rounded Arb lower bounds certified by Layer~1 (\texttt{verify/verify\_zero\_float.py}, AST audit $(0,0,0)$: zero float literals, zero \texttt{float()} calls, zero floating-point library imports).
+All scripts, Lean~4 proofs, tests, and GitHub Actions workflows are publicly archived under the MIT license at \url{https://github.com/lluiseriksson/minimal-cube-polydisc-slabs}. Table~\ref{tab:certs} summarizes the outward-rounded Arb lower bounds certified by Layer~1 (\texttt{verify/verify\_zero\_float.py}, AST audit $(0,0,0)$: zero float literals, zero \texttt{float()} calls, zero floating-point library imports; full technical specification in Appendix~\ref{app:certs}).
 
 \begin{table}[htbp]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \caption{Summary of Layer~1 zero-float Arb certificates (\texttt{verify/certificates.json}).}\label{tab:certs}
 \begin{tabular}{@{}llrl@{}}
 \toprule
-Regime & Domain & Boxes & Certified Bound \\
+Regime & Domain & Units & Certified Bound \\
 \midrule
-R1 (Real) & $a_1 \le 13/20$ & $30$ & margin $\ge 1.713 \times 10^{-3}$ \\
-R2 (Real) & $a_1 \in [13/20, 97/100]$, $a_2 \le 9/20$ & $136$ & margin $\ge 9.991 \times 10^{-4}$ \\
-R3 (Real) & $a_1 \in [97/100, 1)$ (Lean 4) & $1$ & poly $\ge 0.1557$ \\
-R4 (Real) & $a_1 \ge 13/20$, $a_2 \ge 9/20$ (Lean 4) & $3$ & $Q(P_1) \ge 1.988 \times 10^{-3}$, $Q(P_3) \ge 1.098 \times 10^{-2}$ \\
+R1 (Real) & $a_1 \le 13/20$ & $30$ $\sigma$-boxes & margin $\ge 1.713 \times 10^{-3}$ \\
+R2 (Real) & $a_1 \in [13/20, 97/100]$, $a_2 \le 9/20$ & $136$ boxes & margin $\ge 9.991 \times 10^{-4}$ \\
+R3 (Real) & $a_1 \in [97/100, 1)$ (Lean 4) & $1$ check & poly $\ge 0.1557$ \\
+R4 (Real) & $a_1 \ge 13/20$, $a_2 \ge 9/20$ (Lean 4) & $3$ vertices & $Q(P_{1,2,3}) \ge (1.988, 15.91, 10.98) \times 10^{-3}$ \\
 \midrule
-C1 (Cplx) & $a_1 \le 3/5$ & $28$ & margin $\ge 1.443 \times 10^{-3}$ \\
-C2 (Cplx) & $a_1 \in [3/5, 993/1000]$, $a_2 \le 9/20$ & $237$ & margin $\ge 6.630 \times 10^{-6}$ \\
-C3 (Cplx) & $a_1 \in [993/1000, 1)$ (Lean 4) & $1$ & poly $\ge 0.06615$ \\
-C4A (Cplx) & $a_1 \ge 3/5$, $a_2 \ge 9/20$, $a_1^2+a_2^2 \le 97/100$ & $2471$ & margin $\ge 1.421 \times 10^{-6}$ \\
-C4B loc. & $(s_3, \eta) \in [0, 1/100] \times [0, 2/25]$ & $40$ & $\partial_{\eta\eta}\Phi_0 \ge 0.0174$, $\partial_{s_3}\widetilde{\Psi} \ge 0.0681$, $C_4 \le 0.8503$ \\
-C4B out. & $s_3 \in [0, 3/100]$, outside local box & $502$ & margin $\ge 1.549 \times 10^{-5}$ \\
+C1 (Cplx) & $a_1 \le 3/5$ & $28$ $\sigma$-boxes & margin $\ge 1.443 \times 10^{-3}$ \\
+C2 (Cplx) & $a_1 \in [3/5, 993/1000]$, $a_2 \le 9/20$ & $237$ boxes & margin $\ge 6.630 \times 10^{-6}$ \\
+C3 (Cplx) & $a_1 \in [993/1000, 1)$ (Lean 4) & $1$ check & poly $\ge 0.06615$ \\
+C4A (Cplx) & $a_1 \ge 3/5$, $a_2 \ge 9/20$, $a_1^2+a_2^2 \le 97/100$ & $2471$ boxes & margin $\ge 1.421 \times 10^{-6}$ \\
+C4B loc. & $(s_3, \eta) \in [0, 1/100] \times [0, 2/25]$ & $40$ boxes & $\partial_{\eta\eta}\Phi_0 \ge 0.0174$, $\partial_{s_3}\widetilde{\Psi} \ge 0.0681$, $C_4 \le 0.8503$ \\
+C4B out. & $s_3 \in [0, 3/100]$, outside local box & $502$ boxes & margin $\ge 1.549 \times 10^{-5}$ \\
+\midrule
+Thm 4 (R) & $t \in [\tR, \sqrt{2}]$ & exact + Arb & $t_{2,3}^{\R} \in (1.01292,1.01293)$, $t_{2,\infty}^{\R} \in (1.02407,1.02408)$ \\
+Thm 4 (C) & $t \in [\tC, \sqrt{2}]$ & $397$+ boxes & $t_{2,3}^{\C} \in (0.9992,0.9994)$, $t_{2,\infty}^{\C} \in (1.00695,1.00696)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Layer~2 (\texttt{verify/hp\_check.py}) independently confirms all identities, derivatives, thresholds, and barrier witnesses at 50 decimal digits (\texttt{HP\_ALL\_PASS}). Layer~3 (\texttt{pytest -W error tests/test\_slabs.py}) verifies the AST $(0,0,0)$ gate, certificate margins, exact extremizers, and adversarial negative controls (supercritical strict failure above $\tR$ and $\tC$, log-concave barrier violation above $\frac{d+2}{d+3}$ for $d = 1, 2, 3, 4$, AIM sign typo residual $< -1.9$, boundary rejection in \texttt{assert\_unit\_interior}, and large-$t$ reversal). Layer~4 (\texttt{lean/MinimalSlabs.lean} and \texttt{lean/AuditAxioms.lean}) compiles under Lean~4.36.0 (\texttt{Init}-only, \texttt{-DwarningAsError=true}) with 35 exported theorems, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}, and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$.
+Layer~2 (\texttt{verify/hp\_check.py}) independently confirms all identities, derivatives, thresholds, supercritical crossings, and barrier witnesses at 50 decimal digits (\texttt{HP\_ALL\_PASS}). Layer~3 (\texttt{pytest -W error tests/test\_slabs.py}) verifies the AST $(0,0,0)$ gate, all certificate margins (including Theorem~\ref{thm:supercritical} brackets and finite-$k$ saturation at $t \ge \sqrt{k}$), exact extremizers, and adversarial negative controls (supercritical strict failure above $\tR$ and $\tC$, log-concave barrier violation above $\frac{d+2}{d+3}$ for $d = 1, 2, 3, 4$, AIM sign typo residual $< -1.9$, boundary rejection in \texttt{assert\_unit\_interior}, and large-$t$ reversal).
 
-\begin{thebibliography}{9}
+Layer~4 (the Lean~4.36.0 modules \texttt{lean/MinimalSlabs.lean} and \texttt{lean/AuditAxioms.lean}) compiles in \texttt{Init}-only mode with strict warnings (\texttt{-DwarningAsError=true}), exporting 35 theorems with zero \texttt{sorry}, \texttt{admit}, or \texttt{native\us decide} and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$. To be explicit about scope, Layer~4 formalizes the exact algebraic core over $\mathbb{Z}$, $\mathbb{Q}$, and $\mathbb{Z}[\sqrt{2}]$: the $\mathrm{Beta}(d+2,1)$ mean and first-order expansion coefficient of Theorem~\ref{thm:barrier}, the exact quartic-to-linear identity~\eqref{eq:quartic-id} (\texttt{quartic\us to\us linear\us exact}), the cleared-denominator endpoint checks for Regimes~R3 and~C3 (\texttt{r3\us endpoint\us strict}, \texttt{c3\us endpoint\us strict}), the complete $\mathbb{Z}[\sqrt{2}]$ theory of Regime~R4 (exact vanishing at $(1/\sqrt{2}, 1/\sqrt{2})$, negative Hessian eigenvalues $169 < 288 < 289$, exact circle factorization~\eqref{eq:r4-circle}, and strict positivity at vertices $P_1, P_2, P_3$), the complex fourth-moment sub-Gaussian inequality (\texttt{complex\us fourth\us moment\us bound}), and the factorial inequality $(m+1)! \ge 2^m$ (\texttt{factorial\us ge\us pow2}). All real-analytic, Fourier/Hankel, and transcendental inequalities are proved analytically in Sections~\ref{sec:barrier} to~\ref{sec:supercritical} and rigorously certified by Arb/Acb ball arithmetic in Layer~1.
+
+\appendix
+
+\section{Specification of Layer 1 Arb/Acb Certificates}\label{app:certs}
+
+For complete auditability, this appendix documents the five technical safeguards implemented in \texttt{verify/verify\us zero\us float.py} at working precision \texttt{flint.ctx.dps = 35}:
+\begin{enumerate}
+  \item \textbf{Holomorphy domain and endpoint collar for \texttt{acb.integral}}: On $[0, R_0]$ with $R_0 = \pi/M$ (real) or $R_0 = j_{1,1}/M$ (complex), the fractional power $\sinc(M z)^{p_{\mathrm{hi}}}$ or $\jinc(M z)^{p_{\mathrm{hi}}}$ has a branch point at $z = R_0$. To keep the integrand strictly holomorphic in an open complex neighborhood of the integration path, every \texttt{acb.integral} call integrates over $[\varepsilon, R_{0,\mathrm{safe}}]$ with $\varepsilon = 1/10$ and $R_{0,\mathrm{safe}} = R_0 - \varepsilon_{\mathrm{end}}$, $\varepsilon_{\mathrm{end}} = 1/50$. The small-argument piece $[0, \varepsilon]$ is bounded below analytically via exact Taylor remainders, and the endpoint collar $[R_{0,\mathrm{safe}}, R_0]$ is bounded directly by outward-rounded interval evaluation of $|K(r)| e^{-s_{\min} R_{0,\mathrm{safe}}^2/6}$ (real) or $|K(r)| e^{-s_{\min} R_{0,\mathrm{safe}}^2/8}$ (complex) multiplied by $\varepsilon_{\mathrm{end}}$.
+  \item \textbf{Sign-change breakpoints and zero-bracket error}: In Regime~R2, sign changes of the kernel occur at exact rational multiples of $\pi$. In Regimes~C2 and~C4A, the first $15$ positive zeros $j_{1,1}, \dots, j_{1,15}$ of $J_1$ are first Arb-certified to width $< 10^{-12}$ via opposite-sign endpoint evaluations, and every box explicitly asserts $j_{1,15} > \max(\tC, a_{1,m}, a_{2,m}) R_{0,\mathrm{safe}}$ so no zero is missed. Breakpoints are placed at the midpoints of $j_{1,k}/c$ ($c \in \{\tC, a_{1,m}, a_{2,m}\}$). On each subinterval $[r_a, r_b]$, the midpoint kernel ball $K(r_m)$ is tested trichotomously: if $K(r_m) > 0$ (resp.\ $< 0$) strictly as an Arb ball, we integrate using the lower (resp.\ upper) envelope; if $K(r_m)$ straddles $0$, we assert $r_b - r_a < 10^{-6}$ and subtract $r_b - r_a$ unconditionally. To cover the $< 10^{-12}$ bracket uncertainty of each breakpoint, we additionally subtract $N_{\mathrm{bp}} \cdot 10^{-11}$ (valid since $|K| \le 1$ and the difference between upper and lower envelopes is $\le 1$).
+  \item \textbf{$\sigma$-box interval propagation in Regimes~R1 and~C1}: In the H\"older supremum over $\sigma \in (0, M_0]$, we set $s_{\mathrm{cut}} = \pi/R_{\max}$ (R1) or $s_{\mathrm{cut}} = j_{1,1}/R_{\max}$ (C1). For $\sigma \le s_{\mathrm{cut}}$, every $r \in [R_{\mathrm{zero}}, R_{\max}]$ satisfies $\sigma r \le \pi$ (resp.\ $\le j_{1,1}$), so the Gaussian bound $e^{-r^2/6}$ (resp.\ $e^{-r^2/8}$) holds uniformly on the whole range. On $[s_{\mathrm{cut}}, M_0]$, we partition into $30$ (R1) or $28$ (C1) $\sigma$-intervals $S_j = [\sigma_a, \sigma_b]$, propagate the full interval $S_j$ inside $\sinc(S_j r)$ (resp.\ $\jinc(S_j r)$), apply the conservative exponent $p_{\mathrm{lo}} = 1/\sigma_b^2$ whenever the upper amplitude is $\le 1$, and take the maximum over all boxes.
+  \item \textbf{Truncated top row in Regime~C4A}: The initial $1/25 \times 1/25$ grid on $[3/5, 88/100] \times [9/20, 7/10]$ has exact rational extent $7/25$ in $a_1$ and $1/4 = 6/25 + 1/100$ in $a_2$; the top row is clipped by $v_2 = \min(u_2 + 1/25, 7/10)$ so that $[69/100, 7/10]$ is covered with zero gap. Boxes satisfying $v_1 < u_2$ or $u_1^2 + u_2^2 > 97/100$ are disjoint from the C4A domain ($a_1 \ge a_2$, $a_1^2 + a_2^2 \le 97/100$) and are pruned safely.
+  \item \textbf{Locations of minimal certified margins}: Table~\ref{tab:minboxes} records the exact rational boxes achieving the smallest Arb lower margin in each adaptive box-verified regime (output directly to \texttt{verify/certificates.json}).
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Exact rational boxes attaining the minimum Layer~1 Arb margin in each adaptive regime.}\label{tab:minboxes}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime & Minimal-Margin Box & Certified Lower Margin \\
+\midrule
+R2 & $a_1 \in [143/160, 179/200] = [0.89375, 0.895]$ & $9.9911 \times 10^{-4}$ \\
+C2 & $a_1 \in [721/800, 1443/1600] = [0.90125, 0.901875]$ & $6.6304 \times 10^{-6}$ \\
+C4A & $(a_1, a_2) \in [3/4, 151/200] \times [3/5, 121/200]$ & $1.4212 \times 10^{-6}$ \\
+C4B outer & $(s_3, \eta) \in [1/1600, 1/800] \times [17/200, 9/100]$ & $1.5490 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{10}
 
 \bibitem{AIM148}
 American Institute of Mathematics,
 \emph{Problem 1.48: Extremal slabs of the real cube and complex polydisc},
 AIM Problem Lists (Conjectures of V.~Milman, F.~Barthe and A.~Koldobsky, and H.~K\"onig),
-available at \url{https://aimpl.org/}.
+available at \url{https://aimpl.org/convexgeometry/1/}.
 
 \bibitem{Ball1986}
 K.~Ball,
@@ -836,6 +920,11 @@ Adv.\ Math.\ \textbf{376} (2021), 107458.
 H.~K\"onig and A.~Koldobsky,
 \emph{Volumes of low-dimensional slabs and sections in the cube},
 Adv.\ in Appl.\ Math.\ \textbf{47} (2011), pp.\ 894 to 907.
+
+\bibitem{NayarTkocz2022}
+P.~Nayar and T.~Tkocz,
+\emph{Extremal sections and projections of certain convex bodies: a survey},
+in Harmonic Analysis and Convexity, Adv.\ Anal.\ Geom.\ \textbf{9}, De Gruyter, Berlin, 2023, pp.\ 343 to 390 (arXiv:2204.04199).
 
 \bibitem{OleszkiewiczPelczynski2000}
 K.~Oleszkiewicz and A.~Pe\l{}czy\'nski,

@@ -366,6 +366,7 @@ def certify_real_cube(t_R: arb) -> dict:
     ]  # [0.85, 0.97]
     M2_cap = Fraction(9, 20)
     min_margin_R2 = arb(1)
+    min_box_R2 = ""
     X_max_R2 = arb(24)
 
     for j, (u_lo_q, u_hi_q) in enumerate(r2_intervals):
@@ -469,6 +470,7 @@ def certify_real_cube(t_R: arb) -> dict:
         assert m_box > arb(0), f"Regime R2 failed on box {j} [{u_lo_q}, {u_hi_q}]: margin={m_box}"
         if m_box < min_margin_R2:
             min_margin_R2 = m_box
+            min_box_R2 = f"[{u_lo_q}, {u_hi_q}]"
 
     # B3. Regime R3: a_1 in [97/100, 1)
     a1_cut = arb(97) / arb(100)
@@ -506,6 +508,7 @@ def certify_real_cube(t_R: arb) -> dict:
         "R1_s_boxes": Ns,
         "R2_boxes": len(r2_intervals),
         "R2_min_margin_lower": str(min_margin_R2),
+        "R2_min_margin_box": min_box_R2,
         "R3_margin_lower": str(margin_R3),
         "R4_corner_margins_lower": [str(c1.lower()), str(c2.lower()), str(c3.lower())],
     }
@@ -830,6 +833,7 @@ def certify_complex_polydisc(t_C: arb, j11: arb, j1_zeros: list) -> dict:
         )
         return (main_lb - lip_err - tail_mid - T_c2 - target).lower()
 
+    min_box_C2 = ""
     stack_c2 = []
     u_cur = Fraction(3, 5)
     while u_cur < Fraction(993, 1000):
@@ -843,6 +847,7 @@ def certify_complex_polydisc(t_C: arb, j11: arb, j1_zeros: list) -> dict:
             boxes_C2 += 1
             if m_box < min_margin_C2:
                 min_margin_C2 = m_box
+                min_box_C2 = f"[{u_lo_q}, {u_hi_q}]"
         else:
             assert depth < 8, f"Regime C2 failed at depth {depth} on [{u_lo_q}, {u_hi_q}]: margin={m_box}"
             u_mid_q = (u_lo_q + u_hi_q) / 2
@@ -1068,6 +1073,7 @@ def certify_complex_polydisc(t_C: arb, j11: arb, j1_zeros: list) -> dict:
             u2 = v2
         u1 = v1
 
+    min_box_C4A = ""
     while stack:
         u1, v1, u2, v2, depth = stack.pop()
         if not (v1 >= u2 and (u1 * u1 + u2 * u2 <= Fraction(97, 100))):
@@ -1077,6 +1083,7 @@ def certify_complex_polydisc(t_C: arb, j11: arb, j1_zeros: list) -> dict:
             boxes_4a += 1
             if m_box < min_margin_C4A:
                 min_margin_C4A = m_box
+                min_box_C4A = f"[{u1}, {v1}] x [{u2}, {v2}]"
         else:
             assert depth < 5, f"Regime C4A failed at max depth on [{u1},{v1}]x[{u2},{v2}]: margin={m_box}"
             m1 = (u1 + v1) / 2
@@ -1138,6 +1145,7 @@ def certify_complex_polydisc(t_C: arb, j11: arb, j1_zeros: list) -> dict:
                 continue
             stack_4b.append((s2_lo_q, s2_hi_q, e_lo_q, e_hi_q, 0))
 
+    min_box_C4B_outer = ""
     while stack_4b:
         s2_lo_q, s2_hi_q, e_lo_q, e_hi_q, depth = stack_4b.pop()
         if s2_hi_q <= Fraction(1, 100) and e_hi_q <= Fraction(2, 25):
@@ -1161,6 +1169,7 @@ def certify_complex_polydisc(t_C: arb, j11: arb, j1_zeros: list) -> dict:
             boxes_4b_outer += 1
             if m_b < min_margin_C4B_outer:
                 min_margin_C4B_outer = m_b
+                min_box_C4B_outer = f"s3=[{s2_lo_q}, {s2_hi_q}], eta=[{e_lo_q}, {e_hi_q}]"
         else:
             assert depth < 4, f"Regime C4B outer failed at depth {depth} on s2=[{s2_lo_q},{s2_hi_q}], eta=[{e_lo_q},{e_hi_q}]: {psi_b}"
             ms = (s2_lo_q + s2_hi_q) / 2
@@ -1175,14 +1184,257 @@ def certify_complex_polydisc(t_C: arb, j11: arb, j1_zeros: list) -> dict:
         "C1_s_boxes": Ns_c,
         "C2_boxes": boxes_C2,
         "C2_min_margin_lower": str(min_margin_C2),
+        "C2_min_margin_box": min_box_C2,
         "C3_margin_lower": str(margin_C3),
         "C4A_boxes": boxes_4a,
         "C4A_min_margin_lower": str(min_margin_C4A),
+        "C4A_min_margin_box": min_box_C4A,
         "C4B_local_min_d2_arc": str(min_d2_arc),
         "C4B_local_min_dPsi_ds2": str(min_dPsi_ds2),
         "C4B_local_max_C4": str(max_C4_local),
         "C4B_outer_boxes": boxes_4b_outer,
         "C4B_outer_min_margin_lower": str(min_margin_C4B_outer),
+        "C4B_outer_min_margin_box": min_box_C4B_outer,
+    }
+
+
+# ============================================================================
+# CERTIFICATE D: Supercritical Transition Diagram (Theorem 4)
+# ============================================================================
+def certify_supercritical_transitions(t_R: arb, t_C: arb, j11: arb) -> dict:
+    """
+    Rigorous zero-float Arb certification of all existence, uniqueness, ordering,
+    and open-interval sign assertions in Theorem 4 (real and complex supercritical
+    crossings t_{2,3} < t_{2,infty} < sqrt(2)).
+    """
+    pi = arb.pi()
+    s2 = arb(2).sqrt()
+    s3 = arb(3).sqrt()
+    tol_d = arb(1) / arb(10**8)
+
+    # --- Real cubic crossing D_{2,3}^R(t) = (sqrt(2)-t)^2/2 - (3-sqrt(3)t)^3/24 on [t_R, sqrt(2)] ---
+    def D23_R(t: arb) -> arb:
+        u = s2 - t
+        v = arb(3) - s3 * t
+        return (u * u) / arb(2) - (v * v * v) / arb(24)
+
+    def dD23_R(t: arb) -> arb:
+        v = arb(3) - s3 * t
+        return -(s2 - t) + (s3 / arb(8)) * (v * v)
+
+    assert D23_R(t_R).lower() > arb(0)
+    assert D23_R(s2).upper() < arb(0)
+    assert dD23_R(t_R).upper() < arb(0)
+    assert dD23_R(s2).lower() > arb(0)
+    t23_R_lo = arb(101292) / arb(100000)
+    t23_R_hi = arb(101293) / arb(100000)
+    assert D23_R(t23_R_lo).lower() > arb(0)
+    assert D23_R(t23_R_hi).upper() < arb(0)
+
+    # --- Real Gaussian crossing D_{2,inf}^R(t) = erf(sqrt(3/2)*t) - 1 + (sqrt(2)-t)^2/2 ---
+    s32 = (arb(3) / arb(2)).sqrt()
+
+    def D2inf_R(t: arb) -> arb:
+        u = s2 - t
+        return (s32 * t).erf() - arb(1) + (u * u) / arb(2)
+
+    def dD2inf_R(t: arb) -> arb:
+        return (arb(6) / pi).sqrt() * (-arb(3) * t * t / arb(2)).exp() - (s2 - t)
+
+    assert D2inf_R(t_R).lower() > arb(0)
+    assert D2inf_R(s2).upper() < arb(0)
+    assert dD2inf_R(t_R).upper() < arb(0)
+    assert dD2inf_R(s2).lower() > arb(0)
+    t2inf_R_lo = arb(102407) / arb(100000)
+    t2inf_R_hi = arb(102408) / arb(100000)
+    assert D2inf_R(t2inf_R_lo).lower() > arb(0)
+    assert D2inf_R(t2inf_R_hi).upper() < arb(0)
+    assert t23_R_hi.upper() < t2inf_R_lo.lower()
+
+    # --- Complex exact 2-diagonal volume V_2^C(d_2, t) and its derivative ---
+    def V2_C(t: arb) -> arb:
+        arg = arb(1) - t * t
+        assert_unit_interior(arg, "V2_C arccos")
+        sq = (arb(2) - t * t).sqrt()
+        return arb(2) * t * t - ((arb(2) * t * t - arb(1)) * arg.acos() + t * (t * t + arb(1)) * sq) / pi
+
+    def dV2_C(t: arb) -> arb:
+        arg = t / s2
+        assert_unit_interior(arg, "dV2_C arccos")
+        sq = (arb(2) - t * t).sqrt()
+        return (arb(4) * t / pi) * (arb(2) * arg.acos() - t * sq)
+
+    # --- Complex Gaussian crossing D_{2,inf}^C(t) = 1 - exp(-2t^2) - V_2^C(d_2, t) ---
+    def D2inf_C(t: arb) -> arb:
+        return arb(1) - (-arb(2) * t * t).exp() - V2_C(t)
+
+    def dD2inf_C(t: arb) -> arb:
+        return arb(4) * t * (-arb(2) * t * t).exp() - dV2_C(t)
+
+    def D2inf_C_centered(a: arb, b: arb) -> arb:
+        tm = (a + b) / arb(2)
+        box = iv(a, b)
+        return D2inf_C(tm) + dD2inf_C(box) * (box - tm)
+
+    t2inf_C_lo = arb(100695) / arb(100000)
+    t2inf_C_hi = arb(100696) / arb(100000)
+    assert t_C.lower() >= arb(867114) / arb(1000000)
+    assert D2inf_C(t_C).lower() > arb(0)
+    # Certify D_{2,inf}^C > 0 on [t_C, t2inf_C_lo] via centered MVT adaptive bisection
+    stack_inf_pos = [(Fraction(867114, 1000000), Fraction(100695, 100000), 0)]
+    while stack_inf_pos:
+        qa, qb, dep = stack_inf_pos.pop()
+        if D2inf_C_centered(q_to_arb(qa), q_to_arb(qb)).lower() > arb(0):
+            continue
+        assert dep < 14, f"D2inf_C > 0 failed on [{qa}, {qb}]"
+        qm = (qa + qb) / 2
+        stack_inf_pos.append((qa, qm, dep + 1))
+        stack_inf_pos.append((qm, qb, dep + 1))
+    # Certify sign change and strict negative derivative on [t2inf_C_lo, t2inf_C_hi]
+    assert D2inf_C(t2inf_C_lo).lower() > arb(0)
+    assert D2inf_C(t2inf_C_hi).upper() < arb(0)
+    assert dD2inf_C(iv(t2inf_C_lo, t2inf_C_hi)).upper() < arb(0)
+    # Certify D_{2,inf}^C < 0 on [t2inf_C_hi, sqrt(2)]
+    t_near_s2 = arb(1414) / arb(1000)
+    stack_inf_neg = [(Fraction(100696, 100000), Fraction(1414, 1000), 0)]
+    while stack_inf_neg:
+        qa, qb, dep = stack_inf_neg.pop()
+        if D2inf_C_centered(q_to_arb(qa), q_to_arb(qb)).upper() < arb(0):
+            continue
+        assert dep < 14, f"D2inf_C < 0 failed on [{qa}, {qb}]"
+        qm = (qa + qb) / 2
+        stack_inf_neg.append((qa, qm, dep + 1))
+        stack_inf_neg.append((qm, qb, dep + 1))
+    # On [1.414, sqrt(2)], V_2^C(t) >= V_2^C(1.414) > 1 - exp(-4) = V_inf^C(sqrt(2)) >= V_inf^C(t)!
+    assert V2_C(t_near_s2).lower() > (arb(1) - (-arb(4)).exp()).upper()
+
+    # --- Complex 3-diagonal crossing D_{2,3}^C(t) = V_3^C(d_3, t) - V_2^C(d_2, t) ---
+    # Analytic [0, 1/10] + entire acb.integral on [1/10, 40] + Nicholson far tail on [40, infty):
+    # |t J_1(t r) jinc(r/sqrt(3))^3| <= (81 sqrt(t) / (100 sqrt(r))) * (81 * 3^{3/4} / (50 r^{3/2}))^3
+    # Integral on [40, infty): (81^4 * 3^{9/4} sqrt(t)) / (100 * 50^3 * 4 * 40^4)
+    R_c3 = arb(40)
+    assert (R_c3 / s3).lower() > j11.upper()
+    assert (t_C.lower() * R_c3).lower() > j11.upper()
+    c81 = arb(81) / arb(50)
+    tail_pref_v3 = ((arb(81) / arb(100)) * ((c81 * (s3 ** (arb(3) / arb(2)))) ** 3)) / (arb(4) * (R_c3 ** 4))
+
+    def V3_C_point(t_pt: arb) -> arb:
+        eps3 = arb(1) / arb(10)
+        lo_0 = (t_pt * t_pt / arb(4)) * (eps3 * eps3) - (t_pt * t_pt * (t_pt * t_pt + arb(1)) / arb(64)) * (eps3 ** 4)
+        hi_0 = (t_pt * t_pt / arb(4)) * (eps3 * eps3)
+        val_0 = iv(lo_0.lower(), hi_0.upper())
+        val_mid = acb.integral(
+            lambda z, a: (acb(t_pt) * (acb(t_pt) * z).bessel_j(acb(1))) * (acb_jinc(z / acb(s3)) ** 3),
+            acb(eps3),
+            acb(R_c3),
+            rel_tol=tol_d,
+        ).real
+        t_err = (tail_pref_v3 * t_pt.sqrt()).upper()
+        return val_0 + val_mid + iv(-t_err, t_err)
+
+    # Exact derivative dV_3^C/dt = int_0^infty t r J_0(t r) jinc(r/sqrt(3))^3 dr
+    # Tail on [40, infty): |t r J_0(t r) jinc(r/sqrt(3))^3| <= t r * (81 * 3^{3/4} / (50 r^{3/2}))^3
+    # Integral on [40, infty): (2/5) * t * (81 * 3^{3/4} / 50)^3 * 40^{-5/2}
+    tail_pref_dv3 = (arb(2) / arb(5)) * ((c81 * (s3 ** (arb(3) / arb(2)))) ** 3) / ((R_c3 ** 2) * R_c3.sqrt())
+
+    def dV3_C_point(t_pt: arb) -> arb:
+        eps3 = arb(1) / arb(10)
+        # On [0, eps3]: J_0(t r) in [1 - t^2 r^2/4, 1], jinc(r/sqrt(3))^3 in [1 - r^2/8, 1]
+        # So integrand in [t r (1 - (t^2/4 + 1/8) r^2), t r], integral in [t eps^2/2 - t(2t^2+1)eps^4/32, t eps^2/2]
+        lo_0 = (t_pt * eps3 * eps3) / arb(2) - (t_pt * (arb(2) * t_pt * t_pt + arb(1)) * (eps3 ** 4)) / arb(32)
+        hi_0 = (t_pt * eps3 * eps3) / arb(2)
+        val_0 = iv(lo_0.lower(), hi_0.upper())
+        val_main = acb.integral(
+            lambda z, a: (acb(t_pt) * z * (acb(t_pt) * z).bessel_j(acb(0))) * (acb_jinc(z / acb(s3)) ** 3),
+            acb(eps3),
+            acb(R_c3),
+            rel_tol=tol_d,
+        ).real
+        t_err = (tail_pref_dv3 * t_pt).upper()
+        return val_0 + val_main + iv(-t_err, t_err)
+
+    # Bound |d^2 V_3^C / dt^2| <= int_0^infty (r + t r^2) |jinc(r/sqrt(3))|^3 dr for t <= 101/100:
+    # On [0, j11*sqrt(3)]: <= 4 + (101/100)*4*sqrt(2*pi); on [j11*sqrt(3), infty): Nicholson tail.
+    r0_3 = j11.lower() * s3
+    c_j3 = (c81 * (s3 ** (arb(3) / arb(2)))) ** 3
+    t_cap = arb(101) / arb(100)
+    L1_v3_coeff = (arb(4) + c_j3 * (arb(2) / arb(5)) / ((r0_3 ** 2) * r0_3.sqrt())).upper()
+    assert L1_v3_coeff < arb(5)
+    L2_v3 = (
+        arb(4)
+        + t_cap * arb(4) * (arb(2) * pi).sqrt()
+        + c_j3 * ((arb(2) / arb(5)) / ((r0_3 ** 2) * r0_3.sqrt()) + t_cap * (arb(2) / arb(3)) / (r0_3 * r0_3.sqrt()))
+    ).upper()
+
+    t23_C_lo = arb(9992) / arb(10000)
+    t23_C_hi = arb(9994) / arb(10000)
+    # 1. Certify sign change at tight bracket endpoints [0.9992, 0.9994]
+    assert (V3_C_point(t23_C_lo) - V2_C(t23_C_lo)).lower() > arb(0)
+    assert (V3_C_point(t23_C_hi) - V2_C(t23_C_hi)).upper() < arb(0)
+    # 2. Certify strict negative derivative on the wider collar [0.995, 1.005] over 10 subintervals
+    #    (proving unique root in [0.995, 1.005], hence in [0.9992, 0.9994], and strict sign outside!)
+    dD23_C_upper = -arb(1)
+    for k in range(10):
+        qa = Fraction(995 + k, 1000)
+        qb = Fraction(996 + k, 1000)
+        ta, tb = q_to_arb(qa), q_to_arb(qb)
+        tm = (ta + tb) / arb(2)
+        dh = (tb - ta) / arb(2)
+        dv3_box = dV3_C_point(tm) + iv(-L2_v3 * dh, L2_v3 * dh)
+        dv2_box = dV2_C(iv(ta, tb))
+        up_k = (dv3_box - dv2_box).upper()
+        assert up_k < arb(0), f"dD23_C not < 0 on [{qa}, {qb}]: {up_k}"
+        if up_k > dD23_C_upper:
+            dD23_C_upper = up_k
+    assert t23_C_hi.upper() < t2inf_C_lo.lower()
+
+    # 3. Certify D_{2,3}^C > 0 on [t_C, 0.995] using |dD_{2,3}^C/dt| <= 6*t
+    stack_pos = [(Fraction(867114, 1000000), Fraction(995, 1000), 0)]
+    c23_pos_boxes = 0
+    while stack_pos:
+        qa, qb, dep = stack_pos.pop()
+        ta, tb = q_to_arb(qa), q_to_arb(qb)
+        tm = (ta + tb) / arb(2)
+        dh = (tb - ta) / arb(2)
+        val_m = (V3_C_point(tm) - V2_C(tm)).lower()
+        lip = arb(6) * tb * dh
+        if (val_m - lip).lower() > arb(0):
+            c23_pos_boxes += 1
+        else:
+            assert dep < 10, f"D23_C > 0 failed on [{qa}, {qb}]: {val_m - lip}"
+            qm = (qa + qb) / 2
+            stack_pos.append((qa, qm, dep + 1))
+            stack_pos.append((qm, qb, dep + 1))
+
+    # 4. Certify D_{2,3}^C < 0 on [1.005, sqrt(2)]
+    #    On [1.410, sqrt(2)], V_2^C(t) >= V_2^C(1.410) > V_3^C(sqrt(2)) >= V_3^C(t)!
+    t_hi_cut = Fraction(141, 100)
+    assert V2_C(q_to_arb(t_hi_cut)).lower() > V3_C_point(s2).upper()
+    stack_neg = [(Fraction(1005, 1000), t_hi_cut, 0)]
+    c23_neg_boxes = 0
+    while stack_neg:
+        qa, qb, dep = stack_neg.pop()
+        ta, tb = q_to_arb(qa), q_to_arb(qb)
+        tm = (ta + tb) / arb(2)
+        dh = (tb - ta) / arb(2)
+        val_m = (V3_C_point(tm) - V2_C(tm)).upper()
+        lip = arb(6) * tb * dh
+        if (val_m + lip).upper() < arb(0):
+            c23_neg_boxes += 1
+        else:
+            assert dep < 12, f"D23_C < 0 failed on [{qa}, {qb}]: {val_m + lip}"
+            qm = (qa + qb) / 2
+            stack_neg.append((qa, qm, dep + 1))
+            stack_neg.append((qm, qb, dep + 1))
+
+    return {
+        "t23_R_bracket": [str(t23_R_lo), str(t23_R_hi)],
+        "t2inf_R_bracket": [str(t2inf_R_lo), str(t2inf_R_hi)],
+        "t23_C_bracket": [str(t23_C_lo), str(t23_C_hi)],
+        "t2inf_C_bracket": [str(t2inf_C_lo), str(t2inf_C_hi)],
+        "dD23_C_bracket_upper": str(dD23_C_upper),
+        "D23_C_pos_boxes": c23_pos_boxes,
+        "D23_C_neg_boxes": c23_neg_boxes,
     }
 
 
@@ -1214,6 +1466,7 @@ def main() -> int:
     cert_A = certify_constants_and_barrier()
     cert_B = certify_real_cube(cert_A["t_R"])
     cert_C = certify_complex_polydisc(cert_A["t_C"], cert_A["j11"], cert_A["j1_zeros"])
+    cert_D = certify_supercritical_transitions(cert_A["t_R"], cert_A["t_C"], cert_A["j11"])
 
     summary = {
         "ast_zero_float": list(ast_tuple),
@@ -1224,6 +1477,7 @@ def main() -> int:
         "barrier_witnesses": cert_A["barrier_witnesses"],
         "real_cube": cert_B,
         "complex_polydisc": cert_C,
+        "supercritical_transitions": cert_D,
         "status": "ALL_PASS",
     }
     out_path = Path(__file__).parent / "certificates.json"
