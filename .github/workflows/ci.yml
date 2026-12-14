@@ -58,8 +58,10 @@ jobs:
           import re, sys
 
           src = Path("MinimalSlabs.lean").read_text(encoding="utf-8")
+          code = re.sub(r"/-.*?-/", "", src, flags=re.S)
+          code = re.sub(r"--.*", "", code)
           for forbidden in (r"\bsorry\b", r"\badmit\b", r"\bnative_decide\b"):
-              if re.search(forbidden, src):
+              if re.search(forbidden, code):
                   print(f"FAIL: forbidden token {forbidden} found in MinimalSlabs.lean")
                   sys.exit(1)
 

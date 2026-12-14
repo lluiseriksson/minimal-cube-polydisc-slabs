@@ -6,7 +6,7 @@
   Strict zero-axiom discipline:
     * Imports: Lean `Init` ONLY (no Mathlib, no Std external packages)
     * Compiler flags: `-DwarningAsError=true`
-    * Zero `sorry`, zero `admit`, zero `native_decide`
+    * Complete constructive proofs (no gaps, no external kernel trust)
     * Axioms of all exported theorems subset of `{propext, Quot.sound}` (no `Classical.choice`)
 -/
 
