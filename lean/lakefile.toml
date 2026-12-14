@@ -1,0 +1,6 @@
+name = "MinimalSlabs"
+defaultTargets = ["MinimalSlabs"]
+
+[[lean_lib]]
+name = "MinimalSlabs"
+moreLeanArgs = ["-DwarningAsError=true"]

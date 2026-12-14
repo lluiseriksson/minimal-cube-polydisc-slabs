@@ -1,0 +1,37 @@
+import MinimalSlabs
+
+#print axioms MinimalSlabs.ZSqrt2.add_comm
+#print axioms MinimalSlabs.ZSqrt2.mul_comm
+#print axioms MinimalSlabs.ZSqrt2.tR_minimal_poly
+#print axioms MinimalSlabs.ZSqrt2.tR_diagonal_slab_eq
+#print axioms MinimalSlabs.ZSqrt2.tR_gt_three_fourths
+#print axioms MinimalSlabs.ZSqrt2.tR_tight_lower
+#print axioms MinimalSlabs.ZSqrt2.tR_tight_upper
+#print axioms MinimalSlabs.ZSqrt2.tR_lt_83_hundredths
+#print axioms MinimalSlabs.quartic_linear_identity
+#print axioms MinimalSlabs.quadratic_cofactor_sos
+#print axioms MinimalSlabs.quartic_linear_bound
+#print axioms MinimalSlabs.r3_rhs_diff_identity
+#print axioms MinimalSlabs.r3_rhs_antitone
+#print axioms MinimalSlabs.r3_endpoint_strict
+#print axioms MinimalSlabs.c3_endpoint_strict
+#print axioms MinimalSlabs.r4_symmetrization_identity
+#print axioms MinimalSlabs.r4_diagonalization
+#print axioms MinimalSlabs.r4_hessian_eig_plus_neg
+#print axioms MinimalSlabs.r4_hessian_eig_minus_neg
+#print axioms MinimalSlabs.r4_corner_P1_pos
+#print axioms MinimalSlabs.r4_corner_P2_pos
+#print axioms MinimalSlabs.r4_diagonal_exact_zero
+#print axioms MinimalSlabs.r4_circle_factorization
+#print axioms MinimalSlabs.r4_circle_lead_pos
+#print axioms MinimalSlabs.r4_circle_root_lt_arc_min
+#print axioms MinimalSlabs.r4_arc_u_min_gt_134
+#print axioms MinimalSlabs.sumSq_sq_eq
+#print axioms MinimalSlabs.real_fourth_moment_exact
+#print axioms MinimalSlabs.real_fourth_moment_bound
+#print axioms MinimalSlabs.complex_fourth_moment_exact
+#print axioms MinimalSlabs.complex_fourth_moment_bound
+#print axioms MinimalSlabs.factorial_ge_pow2
+#print axioms MinimalSlabs.log_concave_moment_shift
+#print axioms MinimalSlabs.log_concave_first_order_numerator
+#print axioms MinimalSlabs.log_concave_barrier_strict_failure

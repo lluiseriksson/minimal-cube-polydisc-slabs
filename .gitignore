@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+lean/.lake/build/
+lean/axioms.log
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
